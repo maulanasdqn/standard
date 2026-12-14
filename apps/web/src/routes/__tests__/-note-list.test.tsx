@@ -1,6 +1,6 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, type RenderResult, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
+import { render, screen } from "@solidjs/testing-library";
 import type { TSearchControl } from "#/libs/forms/use-search-form.ts";
 import type { TSearchBoxProps } from "#/routes/_authenticated/_components/search-box.tsx";
 import { describe, expect, it, vi } from "vitest";
@@ -13,48 +13,57 @@ vi.mock(
 	"#/routes/_authenticated/notes/_hooks/use-notes.ts",
 	async (importOriginal) => ({
 		...(await importOriginal<Record<string, unknown>>()),
-		useNoteSearch: (): TSearchControl => ({ value: "", onChange: vi.fn() }),
+		useNoteSearch: (): TSearchControl => ({
+			value: (): string => "",
+			onChange: vi.fn(),
+		}),
 	}),
 );
 
 vi.mock("#/routes/_authenticated/_components/search-box.tsx", () => ({
-	SearchBox: (props: TSearchBoxProps): ReactElement => (
+	SearchBox: (props: TSearchBoxProps): JSX.Element => (
 		<input aria-label={props.label} />
 	),
 }));
 
 vi.mock("#/routes/_authenticated/notes/_components/note-filters.tsx", () => ({
-	NoteFilters: (): ReactElement => <button type="button">Filters</button>,
+	NoteFilters: (): JSX.Element => <button type="button">Filters</button>,
 }));
 
-const renderWithClient = (ui: ReactElement): RenderResult => {
+const renderWithClient = (ui: () => JSX.Element): void => {
 	const queryClient = new QueryClient();
-	return render(
-		<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+	render(
+		(): JSX.Element => (
+			<QueryClientProvider client={queryClient}>{ui()}</QueryClientProvider>
+		),
 	);
 };
 
 describe("NoteTable", () => {
 	it("renders an empty state when there are no notes", (): void => {
 		renderWithClient(
-			<NoteTable
-				list={{ items: [], total: 0, page: 1, pageSize: 20 }}
-				sortBy={NOTE_SORT.CREATED_AT}
-				sortDir={SORT_DIRECTION.DESC}
-				onChange={() => undefined}
-			/>,
+			(): JSX.Element => (
+				<NoteTable
+					list={{ items: [], total: 0, page: 1, pageSize: 20 }}
+					sortBy={NOTE_SORT.CREATED_AT}
+					sortDir={SORT_DIRECTION.DESC}
+					onChange={() => undefined}
+				/>
+			),
 		);
 		expect(screen.getByText("No notes yet.")).toBeInTheDocument();
 	});
 
 	it("keeps the search box when a search finds nothing", (): void => {
 		renderWithClient(
-			<NoteTable
-				list={{ items: [], total: 0, page: 1, pageSize: 20 }}
-				sortBy={NOTE_SORT.CREATED_AT}
-				sortDir={SORT_DIRECTION.DESC}
-				onChange={() => undefined}
-			/>,
+			(): JSX.Element => (
+				<NoteTable
+					list={{ items: [], total: 0, page: 1, pageSize: 20 }}
+					sortBy={NOTE_SORT.CREATED_AT}
+					sortDir={SORT_DIRECTION.DESC}
+					onChange={() => undefined}
+				/>
+			),
 		);
 		expect(screen.getByLabelText(SEARCH_LABEL)).toBeInTheDocument();
 		expect(screen.getByText("No notes yet.")).toBeInTheDocument();

@@ -1,29 +1,30 @@
 import type { TPermission } from "@app/permissions";
+import type { JSX } from "@solidjs/web";
 import {
+	type Accessor,
+	type Component,
 	createContext,
-	type FC,
-	type ReactElement,
-	type ReactNode,
 	useContext,
-} from "react";
+} from "solid-js";
 
 const NO_PERMISSIONS: readonly TPermission[] = [];
 
-const PermissionsContext =
-	createContext<readonly TPermission[]>(NO_PERMISSIONS);
+const PermissionsContext = createContext<Accessor<readonly TPermission[]>>(
+	(): readonly TPermission[] => NO_PERMISSIONS,
+);
 
 type TPermissionsProviderProps = {
 	permissions: readonly TPermission[];
-	children: ReactNode;
+	children: JSX.Element;
 };
 
-export const PermissionsProvider: FC<TPermissionsProviderProps> = (
+export const PermissionsProvider: Component<TPermissionsProviderProps> = (
 	props,
-): ReactElement => (
-	<PermissionsContext.Provider value={props.permissions}>
+): JSX.Element => (
+	<PermissionsContext value={(): readonly TPermission[] => props.permissions}>
 		{props.children}
-	</PermissionsContext.Provider>
+	</PermissionsContext>
 );
 
-export const useGrantedPermissions = (): readonly TPermission[] =>
+export const useGrantedPermissions = (): Accessor<readonly TPermission[]> =>
 	useContext(PermissionsContext);

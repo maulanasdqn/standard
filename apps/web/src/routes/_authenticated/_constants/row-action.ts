@@ -1,5 +1,5 @@
 import type { TPermission } from "@app/permissions";
-import type { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "@lucide/solid";
 
 export const ROW_ACTION = {
 	VIEW: "view",

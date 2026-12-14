@@ -1,10 +1,11 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Guard } from "@app/components/guard/guard";
 import { Button } from "@app/components/ui/button";
 import { ROLE_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
-import type { FC, ReactElement } from "react";
+import { createFileRoute, Link } from "@tanstack/solid-router";
+import { Plus } from "@lucide/solid";
 import { checkRoutePermissions } from "#/libs/auth/route-guard.ts";
 import { RoleList } from "#/routes/_authenticated/roles/_components/role-list.tsx";
 import {
@@ -16,29 +17,27 @@ import { roleListSearchSchema } from "#/routes/_authenticated/roles/_constants/r
 import { rolesFiltered } from "#/routes/_authenticated/roles/_utils/role-filter.ts";
 import { ListPageSkeleton } from "#/routes/_components/list-page-skeleton.tsx";
 
-const RolesPage: FC = (): ReactElement => {
-	const { data } = useRoleList();
+const RolesPage: Component = (): JSX.Element => {
+	const roles = useRoleList();
 	const search = Route.useSearch();
 
 	return (
-		<div className="flex flex-col gap-6">
-			<div className="flex items-center justify-between">
-				<h1 className="text-xl font-semibold">{ROLE_MESSAGE.TITLE}</h1>
+		<div class="flex flex-col gap-6">
+			<div class="flex items-center justify-between">
+				<h1 class="text-xl font-semibold">{ROLE_MESSAGE.TITLE}</h1>
 				<Guard permissions={[PERMISSION.ROLE_CREATE]}>
-					<Button asChild size="sm">
-						<Link to="/roles/create">
-							<Plus className="mr-1 size-4" />
-							{ROLE_MESSAGE.NEW_ROLE}
-						</Link>
+					<Button as={Link} to="/roles/create" size="sm">
+						<Plus class="mr-1 size-4" />
+						{ROLE_MESSAGE.NEW_ROLE}
 					</Button>
 				</Guard>
 			</div>
-			<RoleList roles={rolesFiltered(data.items, search)} />
+			<RoleList roles={rolesFiltered(roles().items, search())} />
 		</div>
 	);
 };
 
-const RolesPending: FC = (): ReactElement => (
+const RolesPending: Component = (): JSX.Element => (
 	<ListPageSkeleton action pagination={false} columns={5} />
 );
 

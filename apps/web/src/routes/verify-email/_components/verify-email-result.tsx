@@ -1,8 +1,9 @@
+import { Dynamic, type JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Stagger, StaggerItem } from "@app/components/motion/stagger";
 import { Button } from "@app/components/ui/button";
-import { Link, type LinkProps } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
-import type { FC, ReactElement } from "react";
+import { Link, type LinkProps } from "@tanstack/solid-router";
+import type { LucideIcon } from "@lucide/solid";
 import { cn } from "@app/components/lib/utils";
 import { AuthHeading } from "#/routes/_components/auth-heading.tsx";
 
@@ -15,26 +16,26 @@ type TVerifyEmailResultProps = {
 	actionTo: LinkProps["to"];
 };
 
-export const VerifyEmailResult: FC<TVerifyEmailResultProps> = (
+export const VerifyEmailResult: Component<TVerifyEmailResultProps> = (
 	props,
-): ReactElement => (
-	<Stagger className="flex flex-col items-center gap-6 text-center">
+): JSX.Element => (
+	<Stagger class="flex flex-col items-center gap-6 text-center">
 		<StaggerItem>
 			<div
-				className={cn(
+				class={cn(
 					"flex size-12 items-center justify-center rounded-full",
 					props.tone,
 				)}
 			>
-				<props.icon className="size-6" />
+				<Dynamic component={props.icon} class="size-6" />
 			</div>
 		</StaggerItem>
 		<StaggerItem>
 			<AuthHeading title={props.title} description={props.description} />
 		</StaggerItem>
-		<StaggerItem className="w-full">
-			<Button asChild className="w-full">
-				<Link to={props.actionTo}>{props.actionLabel}</Link>
+		<StaggerItem class="w-full">
+			<Button as={Link} to={props.actionTo} class="w-full">
+				{props.actionLabel}
 			</Button>
 		</StaggerItem>
 	</Stagger>

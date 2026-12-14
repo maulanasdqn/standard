@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { PERMISSION } from "@app/permissions";
-import { createFileRoute } from "@tanstack/react-router";
-import type { FC, ReactElement } from "react";
+import { createFileRoute } from "@tanstack/solid-router";
 import { checkRoutePermissions } from "#/libs/auth/route-guard.ts";
 import { RolePage } from "#/routes/_authenticated/roles/_components/role-page.tsx";
 import { RolePageSkeleton } from "#/routes/_authenticated/roles/_components/role-page-skeleton.tsx";
@@ -9,9 +10,11 @@ import {
 	useRoleGet,
 } from "#/routes/_authenticated/roles/_hooks/use-roles.ts";
 
-const RoleViewPage: FC = (): ReactElement => {
-	const { data } = useRoleGet(Route.useParams().key);
-	return <RolePage role={data} readOnly editable={!data.fixed} />;
+const RoleViewPage: Component = (): JSX.Element => {
+	const params = Route.useParams();
+	const role = useRoleGet(() => params().key);
+
+	return <RolePage role={role()} readOnly editable={!role().fixed} />;
 };
 
 export const Route = createFileRoute("/_authenticated/roles/$key/")({

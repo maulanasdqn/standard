@@ -1,23 +1,26 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, type RenderResult, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
+import { render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { RoleList } from "#/routes/_authenticated/roles/_components/role-list.tsx";
 
 vi.mock("#/routes/_authenticated/roles/_components/role-filters.tsx", () => ({
-	RoleFilters: (): ReactElement => <button type="button">Filters</button>,
+	RoleFilters: (): JSX.Element => <button type="button">Filters</button>,
 }));
 
-const renderWithClient = (ui: ReactElement): RenderResult => {
-	const queryClient = new QueryClient();
-	return render(
-		<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+const renderList = (): void => {
+	render(
+		(): JSX.Element => (
+			<QueryClientProvider client={new QueryClient()}>
+				<RoleList roles={[]} />
+			</QueryClientProvider>
+		),
 	);
 };
 
 describe("RoleList", () => {
 	it("renders an empty state when there are no roles", (): void => {
-		renderWithClient(<RoleList roles={[]} />);
+		renderList();
 		expect(screen.getByText("No roles yet.")).toBeInTheDocument();
 	});
 });

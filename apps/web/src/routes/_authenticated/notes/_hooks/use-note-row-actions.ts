@@ -2,8 +2,9 @@ import { usePermissions } from "@app/components/guard/use-permissions";
 import { APP_MESSAGE, NOTE_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
 import type { TNote } from "@app/schemas";
-import { useNavigate } from "@tanstack/react-router";
-import { Pencil, Trash2 } from "lucide-react";
+import { useNavigate } from "@tanstack/solid-router";
+import { Pencil, Trash2 } from "@lucide/solid";
+import type { Accessor } from "solid-js";
 import {
 	ROW_ACTION,
 	type TRowAction,
@@ -15,25 +16,30 @@ import { useNoteDelete } from "#/routes/_authenticated/notes/_hooks/use-notes.ts
 const NOTE_OPEN_PERMISSIONS = [PERMISSION.NOTE_UPDATE];
 
 export type TNoteRowActions = {
-	actions: readonly TRowAction[];
+	actions: Accessor<readonly TRowAction[]>;
 	confirm: TConfirmedAction<void>;
 };
 
-export const useNoteRowActions = (note: TNote): TNoteRowActions => {
+export const useNoteRowActions = (note: Accessor<TNote>): TNoteRowActions => {
 	const navigate = useNavigate();
 	const noteDelete = useNoteDelete();
-	const confirm = useRowDeleteConfirm(() => noteDelete.mutate({ id: note.id }));
+	const confirm = useRowDeleteConfirm(
+		() => void noteDelete.mutate({ id: note().id }),
+	);
 
 	return {
 		confirm,
-		actions: [
+		actions: (): readonly TRowAction[] => [
 			{
 				id: ROW_ACTION.EDIT,
 				label: NOTE_MESSAGE.ACTION_EDIT,
 				icon: Pencil,
 				permissions: NOTE_OPEN_PERMISSIONS,
 				onSelect: (): void =>
-					void navigate({ to: "/notes/$noteId", params: { noteId: note.id } }),
+					void navigate({
+						to: "/notes/$noteId",
+						params: { noteId: note().id },
+					}),
 			},
 			{
 				id: ROW_ACTION.DELETE,
@@ -48,12 +54,15 @@ export const useNoteRowActions = (note: TNote): TNoteRowActions => {
 	};
 };
 
-export const useNoteRowOpen = (): ((note: TNote) => void) | undefined => {
+export const useNoteRowOpen = (): Accessor<
+	((note: TNote) => void) | undefined
+> => {
 	const navigate = useNavigate();
 	const { canAll } = usePermissions();
 
-	return canAll(NOTE_OPEN_PERMISSIONS)
-		? (note: TNote): void =>
-				void navigate({ to: "/notes/$noteId", params: { noteId: note.id } })
-		: undefined;
+	const open = (note: TNote): void =>
+		void navigate({ to: "/notes/$noteId", params: { noteId: note.id } });
+
+	return (): ((note: TNote) => void) | undefined =>
+		canAll(NOTE_OPEN_PERMISSIONS) ? open : undefined;
 };

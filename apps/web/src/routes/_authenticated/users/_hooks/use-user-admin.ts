@@ -1,12 +1,13 @@
 import { USER_MESSAGE } from "@app/messages";
 import {
 	type UseMutationResult,
-	type UseQueryOptions,
 	type UseQueryResult,
 	useQuery,
-} from "@tanstack/react-query";
+} from "@tanstack/solid-query";
+import type { Accessor } from "solid-js";
 import { orpc } from "#/libs/orpc/client.ts";
 import { useProcedureMutation } from "#/libs/orpc/procedure-mutation.ts";
+import { procedureQueryOptions } from "#/libs/orpc/procedure-query.ts";
 import type {
 	TClientErrors,
 	TClientInputs,
@@ -18,17 +19,14 @@ type TUserIn = TClientInputs["user"];
 type TUserOut = TClientOutputs["user"];
 type TUserErr = TClientErrors["user"];
 
-export const userSessionsOptions = (
-	id: string,
-): UseQueryOptions<TUserOut["sessions"], TUserErr["sessions"]> =>
-	orpc.user.sessions.queryOptions({ input: { id } });
-
 export const useUserSessions = (
-	id: string,
+	id: Accessor<string>,
 ): UseQueryResult<TUserOut["sessions"], TUserErr["sessions"]> =>
-	useQuery(userSessionsOptions(id));
+	useQuery(() => procedureQueryOptions(orpc.user.sessions, { id: id() }));
 
-export const useUserInvite = (): UseMutationResult<
+export const useUserInvite = (
+	onDone: () => void,
+): UseMutationResult<
 	TUserOut["invite"],
 	TUserErr["invite"],
 	TUserIn["invite"]
@@ -36,6 +34,7 @@ export const useUserInvite = (): UseMutationResult<
 	useProcedureMutation(orpc.user.invite, {
 		message: USER_MESSAGE.INVITED,
 		invalidates: userAndRoleKeys(),
+		onDone,
 	});
 
 export const useUserDeactivate = (): UseMutationResult<

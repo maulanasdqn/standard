@@ -2,57 +2,33 @@ import {
 	Table,
 	TableBody,
 	TableCell,
-	TableHead,
 	TableHeader,
 	TableRow,
 } from "@app/components/ui/table";
-import { cn } from "@app/components/lib/utils";
-import { MotionTableRow } from "@app/components/motion/motion-table-row";
-import { SORT_DIRECTION } from "@app/schemas";
+import type {
+	Column,
+	PaginationState,
+	RowData,
+	Table as TTable,
+} from "@app/solid/table";
 import { A } from "@mobily/ts-belt";
-import {
-	type Column,
-	flexRender,
-	type Header,
-	type ReactTable,
-	type RowData,
-} from "@tanstack/react-table";
-import type { ReactElement, ReactNode } from "react";
+import type { JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
 import { match } from "ts-pattern";
 import type { TTableFeatures } from "#/libs/table/features.ts";
-import { rowOpenProps } from "#/libs/table/row-open.ts";
 import {
 	DataTableColumnsMenu,
 	type TColumnToggle,
 } from "#/routes/_authenticated/_components/data-table-columns-menu.tsx";
+import { DataTableHeader } from "#/routes/_authenticated/_components/data-table-header.tsx";
 import { DataTablePagination } from "#/routes/_authenticated/_components/data-table-pagination.tsx";
-import { DataTableSortButton } from "#/routes/_authenticated/_components/data-table-sort-button.tsx";
+import { DataTableRow } from "#/routes/_authenticated/_components/data-table-row.tsx";
 import { EmptyState } from "#/routes/_authenticated/_components/empty-state.tsx";
 
-const ARIA_SORT = {
-	ASCENDING: "ascending",
-	DESCENDING: "descending",
-	NONE: "none",
-} as const;
-
-type TAriaSort = (typeof ARIA_SORT)[keyof typeof ARIA_SORT];
-
-const ariaSortFor = <TData extends RowData>(
-	column: Column<TTableFeatures, TData, unknown>,
-): TAriaSort | undefined =>
-	match({ sortable: column.getCanSort(), sorted: column.getIsSorted() })
-		.with({ sortable: false }, (): undefined => undefined)
-		.with({ sorted: SORT_DIRECTION.ASC }, (): TAriaSort => ARIA_SORT.ASCENDING)
-		.with(
-			{ sorted: SORT_DIRECTION.DESC },
-			(): TAriaSort => ARIA_SORT.DESCENDING,
-		)
-		.otherwise((): TAriaSort => ARIA_SORT.NONE);
-
 type TDataTableProps<TData extends RowData> = {
-	table: ReactTable<TTableFeatures, TData>;
+	table: TTable<TTableFeatures, TData>;
 	emptyMessage: string;
-	toolbar?: ReactNode;
+	toolbar?: JSX.Element;
 	paginated?: boolean;
 	onRowClick?: (row: TData) => void;
 };
@@ -74,95 +50,72 @@ const toToggle = <TData extends RowData>(
 	toggle: () => column.toggleVisibility(),
 });
 
-const headerContent = <TData extends RowData>(
-	header: Header<TTableFeatures, TData, unknown>,
-): ReactNode =>
-	match(header.column.getCanSort())
-		.with(true, () => (
-			<DataTableSortButton
-				label={flexRender(header.column.columnDef.header, header.getContext())}
-				sorted={header.column.getIsSorted()}
-				onToggle={() => header.column.toggleSorting()}
-			/>
-		))
-		.otherwise(() =>
-			flexRender(header.column.columnDef.header, header.getContext()),
-		);
-
 export const DataTable = <TData extends RowData>(
 	props: TDataTableProps<TData>,
-): ReactElement => {
-	const { paginated = false } = props;
-	const hideable = A.filter(props.table.getAllLeafColumns(), (column) =>
-		column.getCanHide(),
-	);
+): JSX.Element => {
+	const toggles = (): readonly TColumnToggle[] =>
+		A.map(
+			A.filter(props.table.getAllLeafColumns(), (column) =>
+				column.getCanHide(),
+			),
+			toToggle,
+		);
+	const pagination = (): PaginationState => props.table.atoms.pagination.get();
 
 	return (
-		<div className="flex flex-col gap-4">
-			<div className="flex flex-wrap items-center gap-4">
+		<div class="flex flex-col gap-4">
+			<div class="flex flex-wrap items-center gap-4">
 				{props.toolbar}
-				<DataTableColumnsMenu columns={A.map(hideable, toToggle)} />
+				<DataTableColumnsMenu columns={toggles()} />
 			</div>
 			<Table>
 				<TableHeader>
-					{A.map(props.table.getHeaderGroups(), (group) => (
-						<TableRow key={group.id}>
-							{A.map(group.headers, (header) => (
-								<TableHead
-									key={header.id}
-									aria-sort={ariaSortFor(header.column)}
-									className={cn(
-										header.column.columnDef.meta?.className,
-										header.column.columnDef.meta?.headerClassName,
-									)}
+					<For
+						each={props.table.getHeaderGroups()}
+						keyed={(group): string => group.id}
+					>
+						{(group): JSX.Element => (
+							<TableRow>
+								<For
+									each={group().headers}
+									keyed={(header): string => header.id}
 								>
-									{!header.isPlaceholder && headerContent(header)}
-								</TableHead>
-							))}
-						</TableRow>
-					))}
+									{(header): JSX.Element => (
+										<DataTableHeader header={header()} />
+									)}
+								</For>
+							</TableRow>
+						)}
+					</For>
 				</TableHeader>
 				<TableBody>
-					{match(props.table.getRowModel().rows)
-						.when(A.isEmpty, () => (
+					<For
+						each={props.table.getRowModel().rows}
+						keyed={(row): string => row.id}
+						fallback={
 							<TableRow>
 								<TableCell
-									colSpan={A.length(props.table.getVisibleLeafColumns())}
+									colspan={A.length(props.table.getVisibleLeafColumns())}
 								>
 									<EmptyState message={props.emptyMessage} />
 								</TableCell>
 							</TableRow>
-						))
-						.otherwise((rows) =>
-							A.mapWithIndex(rows, (index, row) => (
-								<MotionTableRow
-									key={row.id}
-									index={index}
-									{...rowOpenProps(
-										props.onRowClick &&
-											((): void => props.onRowClick?.(row.original)),
-									)}
-								>
-									{A.map(row.getVisibleCells(), (cell) => (
-										<TableCell
-											key={cell.id}
-											className={cell.column.columnDef.meta?.className}
-										>
-											{flexRender(
-												cell.column.columnDef.cell,
-												cell.getContext(),
-											)}
-										</TableCell>
-									))}
-								</MotionTableRow>
-							)),
+						}
+					>
+						{(row, index): JSX.Element => (
+							<DataTableRow
+								row={row()}
+								index={index()}
+								onOpen={props.onRowClick}
+							/>
 						)}
+					</For>
 				</TableBody>
 			</Table>
-			{paginated && (
+			<Show when={props.paginated}>
 				<DataTablePagination
-					pageIndex={props.table.state.pagination.pageIndex}
-					pageSize={props.table.state.pagination.pageSize}
+					pageIndex={pagination().pageIndex}
+					pageSize={pagination().pageSize}
 					pageCount={props.table.getPageCount()}
 					rowCount={props.table.getRowCount()}
 					canPrevious={props.table.getCanPreviousPage()}
@@ -170,7 +123,7 @@ export const DataTable = <TData extends RowData>(
 					onPageIndexChange={(index) => props.table.setPageIndex(index)}
 					onPageSizeChange={(size) => props.table.setPageSize(size)}
 				/>
-			)}
+			</Show>
 		</div>
 	);
 };

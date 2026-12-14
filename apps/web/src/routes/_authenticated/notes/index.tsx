@@ -1,12 +1,13 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Guard } from "@app/components/guard/guard";
 import { checkRoutePermissions } from "#/libs/auth/route-guard.ts";
 import { Button } from "@app/components/ui/button";
 import { NOTE_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
 import { noteListSearchSchema } from "@app/schemas";
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { Plus } from "lucide-react";
-import type { FC, ReactElement } from "react";
+import { Link, createFileRoute } from "@tanstack/solid-router";
+import { Plus } from "@lucide/solid";
 import { searchLenient } from "#/libs/table/search-lenient.ts";
 import { NoteTable } from "#/routes/_authenticated/notes/_components/note-table.tsx";
 import {
@@ -19,35 +20,33 @@ import { ListPageSkeleton } from "#/routes/_components/list-page-skeleton.tsx";
 
 const noteSearchValidate = searchLenient(noteListSearchSchema);
 
-const NotesPage: FC = (): ReactElement => {
-	const { data } = useNoteList();
+const NotesPage: Component = (): JSX.Element => {
+	const list = useNoteList();
 	const search = Route.useSearch();
 	const onChange = useNoteListChange();
 
 	return (
-		<div className="flex flex-col gap-6">
-			<div className="flex items-center justify-between">
-				<h1 className="text-xl font-semibold">{NOTE_MESSAGE.TITLE}</h1>
+		<div class="flex flex-col gap-6">
+			<div class="flex items-center justify-between">
+				<h1 class="text-xl font-semibold">{NOTE_MESSAGE.TITLE}</h1>
 				<Guard permissions={[PERMISSION.NOTE_CREATE]}>
-					<Button asChild size="sm">
-						<Link to="/notes/create">
-							<Plus className="mr-1 size-4" />
-							{NOTE_MESSAGE.NEW_NOTE}
-						</Link>
+					<Button as={Link} to="/notes/create" size="sm">
+						<Plus class="mr-1 size-4" />
+						{NOTE_MESSAGE.NEW_NOTE}
 					</Button>
 				</Guard>
 			</div>
 			<NoteTable
-				list={data}
-				sortBy={search.sortBy}
-				sortDir={search.sortDir}
+				list={list()}
+				sortBy={search().sortBy}
+				sortDir={search().sortDir}
 				onChange={onChange}
 			/>
 		</div>
 	);
 };
 
-const NotesPending: FC = (): ReactElement => <ListPageSkeleton action />;
+const NotesPending: Component = (): JSX.Element => <ListPageSkeleton action />;
 
 export const Route = createFileRoute("/_authenticated/notes/")({
 	validateSearch: noteSearchValidate,

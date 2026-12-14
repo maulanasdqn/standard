@@ -1,6 +1,6 @@
 export type TShowcaseOrb = {
 	id: string;
-	className: string;
+	class: string;
 	drift: readonly number[];
 	rise: readonly number[];
 	delay: number;
@@ -9,7 +9,7 @@ export type TShowcaseOrb = {
 export const SHOWCASE_ORBS: readonly TShowcaseOrb[] = [
 	{
 		id: "orb-primary",
-		className:
+		class:
 			"absolute -top-24 -left-16 size-96 rounded-full bg-primary/15 blur-3xl",
 		drift: [0, 60, 0],
 		rise: [0, 40, 0],
@@ -17,7 +17,7 @@ export const SHOWCASE_ORBS: readonly TShowcaseOrb[] = [
 	},
 	{
 		id: "orb-accent",
-		className:
+		class:
 			"absolute right-[-6rem] bottom-[-4rem] size-[28rem] rounded-full bg-primary/10 blur-3xl",
 		drift: [0, -50, 0],
 		rise: [0, -30, 0],
@@ -25,7 +25,7 @@ export const SHOWCASE_ORBS: readonly TShowcaseOrb[] = [
 	},
 	{
 		id: "orb-muted",
-		className:
+		class:
 			"absolute top-1/3 left-1/2 size-64 rounded-full bg-foreground/5 blur-2xl",
 		drift: [0, 30, -20, 0],
 		rise: [0, -40, 10, 0],

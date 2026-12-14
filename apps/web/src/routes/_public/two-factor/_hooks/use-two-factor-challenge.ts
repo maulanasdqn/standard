@@ -1,7 +1,7 @@
 import { twoFactorCodeInputSchema } from "@app/schemas";
-import { useForm } from "@tanstack/react-form";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { createForm } from "@app/solid/form";
+import { getRouteApi, useNavigate } from "@tanstack/solid-router";
+import { type Accessor, createSignal } from "solid-js";
 import { match, P } from "ts-pattern";
 import type { z } from "zod";
 import {
@@ -11,7 +11,7 @@ import {
 import { authClient } from "#/libs/auth/client.ts";
 import { returnToResolve } from "#/libs/auth/return-to.ts";
 import { sessionRefresh } from "#/libs/auth/session.ts";
-import type { TFormHook, TSchemaForm } from "#/libs/forms/form-hook.ts";
+import { formSubmitHandler, type TFormHook } from "#/libs/forms/form-hook.ts";
 
 const challengeRouteApi = getRouteApi("/_public/two-factor/");
 
@@ -19,21 +19,19 @@ type TChallengeValues = z.input<typeof twoFactorCodeInputSchema>;
 
 const DEFAULT_VALUES: TChallengeValues = { code: "", trustDevice: false };
 
-export type TTwoFactorChallenge = TFormHook<
-	TSchemaForm<TChallengeValues, typeof twoFactorCodeInputSchema>
-> & {
-	serverError: string | null;
-	useBackupCode: boolean;
+export type TTwoFactorChallenge = TFormHook<TChallengeValues> & {
+	serverError: Accessor<string | null>;
+	usesBackupCode: Accessor<boolean>;
 	toggleMethod: () => void;
 };
 
 type TVerifyResult = { error: TAuthError | null };
 
 const verify = (
-	useBackupCode: boolean,
+	usesBackupCode: boolean,
 	value: TChallengeValues,
 ): Promise<TVerifyResult> =>
-	useBackupCode
+	usesBackupCode
 		? authClient.twoFactor.verifyBackupCode({
 				code: value.code.trim(),
 				trustDevice: value.trustDevice,
@@ -45,19 +43,20 @@ const verify = (
 
 export const useTwoFactorChallenge = (): TTwoFactorChallenge => {
 	const navigate = useNavigate();
-	const { redirect } = challengeRouteApi.useSearch();
-	const [serverError, setServerError] = useState<string | null>(null);
-	const [useBackupCode, setUseBackupCode] = useState(false);
+	const search = challengeRouteApi.useSearch();
+	const [serverError, setServerError] = createSignal<string | null>(null);
+	const [usesBackupCode, setUsesBackupCode] = createSignal(false);
 
-	const form = useForm({
+	const form = createForm<TChallengeValues>(() => ({
 		defaultValues: DEFAULT_VALUES,
 		validators: {
 			onBlur: twoFactorCodeInputSchema,
 			onSubmit: twoFactorCodeInputSchema,
 		},
 		onSubmit: async ({ value }) => {
+			const { redirect } = search();
 			setServerError(null);
-			const { error } = await verify(useBackupCode, value);
+			const { error } = await verify(usesBackupCode(), value);
 			await match(error)
 				.with(P.nullish, async (): Promise<void> => {
 					await sessionRefresh();
@@ -65,25 +64,20 @@ export const useTwoFactorChallenge = (): TTwoFactorChallenge => {
 				})
 				.otherwise(
 					async (found): Promise<void> =>
-						setServerError(twoFactorErrorMessage(found)),
+						void setServerError(twoFactorErrorMessage(found)),
 				);
 		},
-	});
-
-	const onSubmit = (event: FormEvent): void => {
-		event.preventDefault();
-		void form.handleSubmit();
-	};
+	}));
 
 	return {
 		form,
-		onSubmit,
+		onSubmit: formSubmitHandler(form),
 		serverError,
-		useBackupCode,
+		usesBackupCode,
 		toggleMethod: (): void => {
 			setServerError(null);
 			form.setFieldValue("code", "");
-			setUseBackupCode((current) => !current);
+			setUsesBackupCode((current) => !current);
 		},
 	};
 };

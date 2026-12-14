@@ -1,3 +1,5 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -8,9 +10,7 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@app/components/ui/alert-dialog";
-import { buttonVariants } from "@app/components/ui/button";
 import { APP_MESSAGE } from "@app/messages";
-import type { FC, ReactElement } from "react";
 
 type TConfirmDialogProps = {
 	open: boolean;
@@ -22,9 +22,9 @@ type TConfirmDialogProps = {
 	destructive?: boolean;
 };
 
-export const ConfirmDialog: FC<TConfirmDialogProps> = (props): ReactElement => {
-	const { confirmLabel = APP_MESSAGE.CONFIRM, destructive = false } = props;
-
+export const ConfirmDialog: Component<TConfirmDialogProps> = (
+	props,
+): JSX.Element => {
 	return (
 		<AlertDialog open={props.open} onOpenChange={props.onOpenChange}>
 			<AlertDialogContent>
@@ -35,14 +35,10 @@ export const ConfirmDialog: FC<TConfirmDialogProps> = (props): ReactElement => {
 				<AlertDialogFooter>
 					<AlertDialogCancel>{APP_MESSAGE.CANCEL}</AlertDialogCancel>
 					<AlertDialogAction
-						className={
-							destructive
-								? buttonVariants({ variant: "destructive" })
-								: undefined
-						}
-						onClick={props.onConfirm}
+						variant={props.destructive ? "destructive" : "default"}
+						onClick={() => props.onConfirm()}
 					>
-						{confirmLabel}
+						{props.confirmLabel ?? APP_MESSAGE.CONFIRM}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

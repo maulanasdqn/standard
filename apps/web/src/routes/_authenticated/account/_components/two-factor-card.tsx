@@ -1,10 +1,11 @@
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { Badge } from "@app/components/ui/badge";
 import { Button } from "@app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@app/components/ui/card";
 import { CardHeading } from "@app/components/ui/card-heading";
 import { AUTH_MESSAGE } from "@app/messages";
-import { ShieldCheck } from "lucide-react";
-import type { FC, ReactElement } from "react";
+import { ShieldCheck } from "@lucide/solid";
 import { match } from "ts-pattern";
 import { TwoFactorBackupCodes } from "#/routes/_authenticated/account/_components/two-factor-backup-codes.tsx";
 import { TwoFactorPasswordStep } from "#/routes/_authenticated/account/_components/two-factor-password-step.tsx";
@@ -22,9 +23,17 @@ type TIdleActionsProps = {
 	twoFactor: TOwnTwoFactor;
 };
 
-const IdleActions: FC<TIdleActionsProps> = (props): ReactElement =>
-	props.twoFactor.enabled ? (
-		<div className="flex flex-wrap gap-2">
+const IdleActions: Component<TIdleActionsProps> = (props): JSX.Element => (
+	<Show
+		when={props.twoFactor.enabled()}
+		fallback={
+			<Button onClick={() => props.twoFactor.start(TWO_FACTOR_ACTION.ENABLE)}>
+				<ShieldCheck />
+				{AUTH_MESSAGE.TWO_FACTOR_TURN_ON}
+			</Button>
+		}
+	>
+		<div class="flex flex-wrap gap-2">
 			<Button
 				variant="outline"
 				onClick={() => props.twoFactor.start(TWO_FACTOR_ACTION.REGENERATE)}
@@ -33,20 +42,16 @@ const IdleActions: FC<TIdleActionsProps> = (props): ReactElement =>
 			</Button>
 			<Button
 				variant="outline"
-				className="text-destructive hover:text-destructive"
+				class="text-destructive hover:text-destructive"
 				onClick={() => props.twoFactor.start(TWO_FACTOR_ACTION.DISABLE)}
 			>
 				{AUTH_MESSAGE.TWO_FACTOR_TURN_OFF}
 			</Button>
 		</div>
-	) : (
-		<Button onClick={() => props.twoFactor.start(TWO_FACTOR_ACTION.ENABLE)}>
-			<ShieldCheck />
-			{AUTH_MESSAGE.TWO_FACTOR_TURN_ON}
-		</Button>
-	);
+	</Show>
+);
 
-export const TwoFactorCard: FC = (): ReactElement => {
+export const TwoFactorCard: Component = (): JSX.Element => {
 	const twoFactor = useOwnTwoFactor();
 
 	return (
@@ -54,28 +59,28 @@ export const TwoFactorCard: FC = (): ReactElement => {
 			<CardHeader>
 				<CardHeading
 					info={
-						twoFactor.enabled
+						twoFactor.enabled()
 							? AUTH_MESSAGE.TWO_FACTOR_DESCRIPTION_ON
 							: AUTH_MESSAGE.TWO_FACTOR_DESCRIPTION_OFF
 					}
 				>
 					{AUTH_MESSAGE.TWO_FACTOR_TITLE}
-					<Badge variant="outline" className="gap-1.5 font-normal">
+					<Badge variant="outline" class="gap-1.5 font-normal">
 						<span
-							className={
-								twoFactor.enabled
+							class={
+								twoFactor.enabled()
 									? "size-1.5 rounded-full bg-emerald-500"
 									: "size-1.5 rounded-full bg-muted-foreground"
 							}
 						/>
-						{twoFactor.enabled
+						{twoFactor.enabled()
 							? AUTH_MESSAGE.TWO_FACTOR_ON_BADGE
 							: AUTH_MESSAGE.TWO_FACTOR_OFF_BADGE}
 					</Badge>
 				</CardHeading>
 			</CardHeader>
 			<CardContent>
-				{match(twoFactor.step)
+				{match(twoFactor.step())
 					.with(TWO_FACTOR_STEP.IDLE, () => (
 						<IdleActions twoFactor={twoFactor} />
 					))
@@ -87,7 +92,7 @@ export const TwoFactorCard: FC = (): ReactElement => {
 					))
 					.with(TWO_FACTOR_STEP.CODES, () => (
 						<TwoFactorBackupCodes
-							codes={twoFactor.backupCodes}
+							codes={twoFactor.backupCodes()}
 							onDone={twoFactor.finish}
 						/>
 					))

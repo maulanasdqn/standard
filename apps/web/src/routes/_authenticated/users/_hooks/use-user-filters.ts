@@ -8,7 +8,8 @@ import {
 	userListSearchSchema,
 } from "@app/schemas";
 import { D } from "@mobily/ts-belt";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import { match } from "ts-pattern";
 import type { TFilterOption } from "#/routes/_authenticated/_components/filter-select.tsx";
 import {
@@ -94,7 +95,7 @@ const count = (values: TUserFilterValues): number =>
 	]);
 
 export type TUserFilters = TFilterPanel<TUserFilterValues> & {
-	roleOptions: readonly TFilterOption[];
+	roleOptions: Accessor<readonly TFilterOption[]>;
 };
 
 export const useUserFilters = (): TUserFilters => {
@@ -103,7 +104,8 @@ export const useUserFilters = (): TUserFilters => {
 	const roleOptions = useRoleOptions();
 
 	const panel = useFilterPanel({
-		applied: normalize(D.selectKeys(search, D.keys(EMPTY))),
+		applied: (): TUserFilterValues =>
+			normalize(D.selectKeys(search(), D.keys(EMPTY))),
 		empty: EMPTY,
 		normalize,
 		count,

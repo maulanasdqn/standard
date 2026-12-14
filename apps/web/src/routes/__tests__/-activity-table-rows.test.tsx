@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import {
 	ACTIVITY_ACTION,
 	ACTIVITY_DETAIL,
@@ -6,8 +7,7 @@ import {
 import { formatDateTime, NOT_SET } from "@app/format";
 import { ACTIVITY_ACTION_LABEL, ACTIVITY_ENTITY_LABEL } from "@app/messages";
 import { ACTIVITY_SORT, SORT_DIRECTION, type TActivity } from "@app/schemas";
-import { render, waitFor, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import { render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { ActivityTable } from "#/routes/_authenticated/activity/_components/activity-table.tsx";
 
@@ -18,7 +18,7 @@ const NOTE_ID = "note-1";
 vi.mock(
 	"#/routes/_authenticated/activity/_components/activity-filters.tsx",
 	() => ({
-		ActivityFilters: (): ReactElement => (
+		ActivityFilters: (): JSX.Element => (
 			<fieldset aria-label="Activity filters" />
 		),
 	}),
@@ -49,12 +49,14 @@ const entries: readonly TActivity[] = [
 
 const renderRows = (): void => {
 	render(
-		<ActivityTable
-			list={{ items: entries, total: entries.length, page: 1, pageSize: 20 }}
-			sortBy={ACTIVITY_SORT.CREATED_AT}
-			sortDir={SORT_DIRECTION.DESC}
-			onChange={() => undefined}
-		/>,
+		(): JSX.Element => (
+			<ActivityTable
+				list={{ items: entries, total: entries.length, page: 1, pageSize: 20 }}
+				sortBy={ACTIVITY_SORT.CREATED_AT}
+				sortDir={SORT_DIRECTION.DESC}
+				onChange={() => undefined}
+			/>
+		),
 	);
 };
 
@@ -87,7 +89,7 @@ describe("ActivityTable with rows", () => {
 	it("spells the details out with a readable label", async (): Promise<void> => {
 		renderRows();
 
-		await waitFor((): void => {
+		await vi.waitFor((): void => {
 			expect(screen.getByText("Role: member")).toBeVisible();
 		});
 	});

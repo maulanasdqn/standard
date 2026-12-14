@@ -1,17 +1,17 @@
 import { NAV_MESSAGE } from "@app/messages";
 import { A } from "@mobily/ts-belt";
 import { PERMISSION, type TPermission } from "@app/permissions";
-import type { LinkProps } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
+import type { LinkProps } from "@tanstack/solid-router";
 import {
 	Activity,
 	KeyRound,
 	LayoutDashboard,
+	type LucideIcon,
 	Mail,
 	Shield,
 	StickyNote,
 	Users,
-} from "lucide-react";
+} from "@lucide/solid";
 
 export const NAV_ACTIVE_LAYOUT_ID = "nav-active-indicator";
 export const NAV_HOVER_LAYOUT_ID = "nav-hover-indicator";

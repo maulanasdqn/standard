@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { formatDateTime } from "@app/format";
 import { NEWSLETTER_MESSAGE } from "@app/messages";
 import {
@@ -7,8 +8,7 @@ import {
 	type TNewsletterSubscriberList,
 	type TSortDirection,
 } from "@app/schemas";
-import { createColumnHelper, type ReactTable } from "@tanstack/react-table";
-import type { ReactElement } from "react";
+import { createColumnHelper, type Table } from "@app/solid/table";
 import type { TTableFeatures } from "#/libs/table/features.ts";
 import type { TListChange } from "#/libs/table/list-patch.ts";
 import { useServerTable } from "#/routes/_authenticated/_hooks/use-server-table.ts";
@@ -28,32 +28,32 @@ const SORT_KEYS: readonly TNewsletterSort[] = [
 const columns = helper.columns([
 	helper.accessor("email", {
 		header: NEWSLETTER_MESSAGE.COLUMN_EMAIL,
-		meta: { className: "font-medium" },
+		meta: { class: "font-medium" },
 	}),
 	helper.accessor("status", {
 		header: NEWSLETTER_MESSAGE.COLUMN_STATUS,
 		enableSorting: false,
-		cell: (context): ReactElement => (
+		cell: (context): JSX.Element => (
 			<SubscriberStatusBadge status={context.getValue()} />
 		),
 	}),
 	helper.accessor("source", {
 		header: NEWSLETTER_MESSAGE.COLUMN_SOURCE,
 		enableSorting: false,
-		meta: { className: "text-muted-foreground" },
+		meta: { class: "text-muted-foreground" },
 		cell: (context): string => subscriberSourceLabel(context.getValue()),
 	}),
 	helper.accessor("createdAt", {
 		header: NEWSLETTER_MESSAGE.COLUMN_CREATED,
-		meta: { className: "text-muted-foreground" },
+		meta: { class: "text-muted-foreground" },
 		cell: (context): string => formatDateTime(context.getValue()),
 	}),
 	helper.display({
 		id: "actions",
 		header: NEWSLETTER_MESSAGE.COLUMN_ACTIONS,
 		enableHiding: false,
-		meta: { className: "text-right" },
-		cell: (context): ReactElement => (
+		meta: { class: "text-right" },
+		cell: (context): JSX.Element => (
 			<SubscriberActionsCell subscriber={context.row.original} />
 		),
 	}),
@@ -68,16 +68,28 @@ export type TSubscriberTableInput = {
 
 export const useSubscriberTable = (
 	input: TSubscriberTableInput,
-): ReactTable<TTableFeatures, TNewsletterSubscriber> =>
-	useServerTable({
+): Table<TTableFeatures, TNewsletterSubscriber> =>
+	useServerTable<TNewsletterSubscriber, TNewsletterSort>({
 		columns,
-		data: input.list.items,
+		get data(): readonly TNewsletterSubscriber[] {
+			return input.list.items;
+		},
 		getRowId,
-		total: input.list.total,
-		page: input.list.page,
-		pageSize: input.list.pageSize,
-		sortBy: input.sortBy,
-		sortDir: input.sortDir,
+		get total(): number {
+			return input.list.total;
+		},
+		get page(): number {
+			return input.list.page;
+		},
+		get pageSize(): number {
+			return input.list.pageSize;
+		},
+		get sortBy(): TNewsletterSort {
+			return input.sortBy;
+		},
+		get sortDir(): TSortDirection {
+			return input.sortDir;
+		},
 		sortKeys: SORT_KEYS,
-		onChange: input.onChange,
+		onChange: (patch): void => input.onChange(patch),
 	});

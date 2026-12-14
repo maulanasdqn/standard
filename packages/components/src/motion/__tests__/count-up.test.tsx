@@ -1,33 +1,33 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, render, screen } from "@solidjs/testing-library";
+import type { JSX } from "@solidjs/web";
+import { createSignal } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { CountUp } from "../count-up.tsx";
 
 const TARGET = 42;
-const LABEL = "count";
+const WAIT = { timeout: 3000 } as const;
 
 describe("CountUp", () => {
 	afterEach(cleanup);
 
 	it("counts from zero up to the value", async (): Promise<void> => {
-		render(<CountUp value={TARGET} className={LABEL} />);
+		render((): JSX.Element => <CountUp value={TARGET} />);
 
-		await waitFor(
-			(): void => {
-				expect(screen.getByText(String(TARGET))).toBeTruthy();
-			},
-			{ timeout: 3000 },
-		);
+		expect(screen.getByText(String(0))).toBeTruthy();
+		expect(
+			await screen.findByText(String(TARGET), undefined, WAIT),
+		).toBeTruthy();
 	});
 
 	it("counts on to a new value without remounting", async (): Promise<void> => {
-		const view = render(<CountUp value={TARGET} />);
-		view.rerender(<CountUp value={TARGET * 2} />);
+		const [value, setValue] = createSignal(TARGET);
+		render((): JSX.Element => <CountUp value={value()} />);
+		const element = await screen.findByText(String(TARGET), undefined, WAIT);
 
-		await waitFor(
-			(): void => {
-				expect(screen.getByText(String(TARGET * 2))).toBeTruthy();
-			},
-			{ timeout: 3000 },
+		setValue(TARGET * 2);
+
+		expect(await screen.findByText(String(TARGET * 2), undefined, WAIT)).toBe(
+			element,
 		);
 	});
 });

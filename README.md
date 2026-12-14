@@ -1,6 +1,6 @@
 # Standard
 
-Standard is a full-stack TypeScript boilerplate. It uses moon + pnpm workspaces, Hono + oRPC, Drizzle, better-auth, React 19 + TanStack + Vite + Tailwind v4, Biome, Vitest and Playwright.
+Standard is a full-stack TypeScript boilerplate. It uses moon + pnpm workspaces, Hono + oRPC, Drizzle, better-auth, SolidJS 2 + TanStack + Vite + Tailwind v4, Biome, Vitest and Playwright.
 
 ## Stack
 
@@ -13,7 +13,7 @@ Standard is a full-stack TypeScript boilerplate. It uses moon + pnpm workspaces,
 | Jobs | RabbitMQ + Redis |
 | Mail | nodemailer over SMTP, mailpit in development |
 | Files | S3-compatible object storage through `@app/storage`, a local S3-compatible store in development |
-| Web | React 19, TanStack (Router, Query, Form, Store), Vite, Tailwind v4, shadcn/ui |
+| Web | SolidJS 2, TanStack (Router, Query, Form, Store), Kobalte, Vite, Tailwind v4, shadcn/ui styles |
 | Quality | Biome, Vitest, Playwright |
 
 ## Layout
@@ -22,12 +22,12 @@ Standard is a full-stack TypeScript boilerplate. It uses moon + pnpm workspaces,
 apps/
   api/          Hono + oRPC + Drizzle + Effect, one directory for each module
   api-e2e/      API integration tests
-  web/          TanStack Router SPA, served under /app
+  web/          SolidJS 2 SPA with TanStack Router, served under /app
   landing/      Astro landing page, served at / when LANDING_DIST_PATH is set
   web-e2e/      Playwright E2E tests
 packages/
   schemas/      Zod schemas that api and web share
-  components/   shadcn/ui primitives, guards and theme
+  components/   UI primitives in the shadcn/ui style, guards and theme
   permissions/  permission catalog and role maps
   activity/     activity log
   queue/        RabbitMQ helper
@@ -37,6 +37,7 @@ packages/
   grpc/         gRPC server and client
   logger/       pino factory
   format/       date, money and string formatters
+  solid/        SolidJS 2 bindings for form, table, motion and QR code
   messages/     message constants that users see
   migrations/   shared migration runner
   version/      APP_VERSION, from the root package.json
@@ -99,7 +100,7 @@ The example environment files agree with the services in `docker-compose.dev.yml
 
 In development, the web app sends requests to the API through the Vite same-origin proxy. It does not use `VITE_API_URL`. Thus, the session cookie stays first-party when the API uses a different localhost host or port.
 
-The `catalog` in `pnpm-workspace.yaml` sets the versions of dependencies that two or more packages use (for example TypeScript, Vitest, React, zod, `ts-pattern` and `ts-belt`). A manifest refers to these versions as `catalog:`. To change a version for all packages, change it in the catalog.
+The `catalog` in `pnpm-workspace.yaml` sets the versions of dependencies that two or more packages use (for example TypeScript, Vitest, SolidJS, zod, `ts-pattern` and `ts-belt`). A manifest refers to these versions as `catalog:`. To change a version for all packages, change it in the catalog.
 
 ### Seed users
 

@@ -1,7 +1,7 @@
 import { AUTH_MESSAGE } from "@app/messages";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
-import { toast } from "sonner";
+import { useQuery, useQueryClient } from "@tanstack/solid-query";
+import { type Accessor, createSignal } from "solid-js";
+import { toast } from "solid-sonner";
 import { match, P } from "ts-pattern";
 import { authClient } from "#/libs/auth/client.ts";
 import {
@@ -15,15 +15,15 @@ const TWO_FACTOR_STATUS_KEY = ["auth", "two-factor-status"] as const;
 const TOTP_SECRET_PARAM = "secret";
 
 export type TOwnTwoFactor = {
-	enabled: boolean;
-	step: TTwoFactorStep;
-	action: TTwoFactorAction;
-	totpUri: string;
-	manualKey: string;
-	backupCodes: readonly string[];
-	pending: boolean;
-	password: string;
-	code: string;
+	enabled: Accessor<boolean>;
+	step: Accessor<TTwoFactorStep>;
+	action: Accessor<TTwoFactorAction>;
+	totpUri: Accessor<string>;
+	manualKey: Accessor<string>;
+	backupCodes: Accessor<readonly string[]>;
+	pending: Accessor<boolean>;
+	password: Accessor<string>;
+	code: Accessor<string>;
 	onPasswordChange: (value: string) => void;
 	onCodeChange: (value: string) => void;
 	start: (action: TTwoFactorAction) => void;
@@ -55,19 +55,19 @@ const manualKeyOf = (uri: string): string =>
 
 export const useOwnTwoFactor = (): TOwnTwoFactor => {
 	const queryClient = useQueryClient();
-	const status = useQuery({
+	const status = useQuery(() => ({
 		queryKey: TWO_FACTOR_STATUS_KEY,
 		queryFn: statusFetch,
-	});
-	const [step, setStep] = useState<TTwoFactorStep>(TWO_FACTOR_STEP.IDLE);
-	const [action, setAction] = useState<TTwoFactorAction>(
+	}));
+	const [step, setStep] = createSignal<TTwoFactorStep>(TWO_FACTOR_STEP.IDLE);
+	const [action, setAction] = createSignal<TTwoFactorAction>(
 		TWO_FACTOR_ACTION.ENABLE,
 	);
-	const [totpUri, setTotpUri] = useState("");
-	const [backupCodes, setBackupCodes] = useState<readonly string[]>([]);
-	const [pending, setPending] = useState(false);
-	const [password, setPassword] = useState("");
-	const [code, setCode] = useState("");
+	const [totpUri, setTotpUri] = createSignal("");
+	const [backupCodes, setBackupCodes] = createSignal<readonly string[]>([]);
+	const [pending, setPending] = createSignal(false);
+	const [password, setPassword] = createSignal("");
+	const [code, setCode] = createSignal("");
 
 	const refresh = (): Promise<void> =>
 		queryClient.invalidateQueries({ queryKey: TWO_FACTOR_STATUS_KEY });
@@ -88,7 +88,7 @@ export const useOwnTwoFactor = (): TOwnTwoFactor => {
 	};
 
 	const passwordWork = (password: string): Promise<boolean> =>
-		match(action)
+		match(action())
 			.with(TWO_FACTOR_ACTION.ENABLE, async (): Promise<boolean> => {
 				const { data, error } = await authClient.twoFactor.enable({ password });
 				const setup = match(data)
@@ -121,27 +121,32 @@ export const useOwnTwoFactor = (): TOwnTwoFactor => {
 			.exhaustive();
 
 	return {
-		enabled: status.data === true,
+		enabled: (): boolean =>
+			!status.isPending && !status.isError && status.data === true,
 		step,
 		action,
 		totpUri,
-		manualKey: manualKeyOf(totpUri),
+		manualKey: (): string => manualKeyOf(totpUri()),
 		backupCodes,
 		pending,
 		password,
 		code,
-		onPasswordChange: setPassword,
-		onCodeChange: setCode,
+		onPasswordChange: (value: string): void => {
+			setPassword(value);
+		},
+		onCodeChange: (value: string): void => {
+			setCode(value);
+		},
 		start: (next: TTwoFactorAction): void => {
 			setAction(next);
 			setStep(TWO_FACTOR_STEP.PASSWORD);
 		},
 		cancel: reset,
-		submitPassword: (): void => void run(() => passwordWork(password)),
+		submitPassword: (): void => void run(() => passwordWork(password())),
 		verifySetup: (): void =>
 			void run(async (): Promise<boolean> => {
 				const { error } = await authClient.twoFactor.verifyTotp({
-					code: code.trim(),
+					code: code().trim(),
 				});
 				return whenOk(error, async (): Promise<void> => {
 					await refresh();

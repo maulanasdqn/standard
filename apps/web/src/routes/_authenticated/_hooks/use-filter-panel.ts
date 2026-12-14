@@ -1,8 +1,8 @@
 import { A } from "@mobily/ts-belt";
-import { useState } from "react";
+import { type Accessor, createSignal, untrack } from "solid-js";
 
 export type TFilterPanelOptions<TValues extends object> = {
-	applied: TValues;
+	applied: Accessor<TValues>;
 	empty: TValues;
 	normalize: (values: TValues) => TValues;
 	count: (values: TValues) => number;
@@ -10,14 +10,19 @@ export type TFilterPanelOptions<TValues extends object> = {
 };
 
 export type TFilterPanel<TValues extends object> = {
-	draft: TValues;
-	activeCount: number;
-	open: boolean;
+	draft: Accessor<TValues>;
+	activeCount: Accessor<number>;
+	open: Accessor<boolean>;
 	onOpenChange: (open: boolean) => void;
 	onDraftChange: (patch: Partial<TValues>) => void;
 	onApply: () => void;
 	onReset: () => void;
 	onClear: () => void;
+};
+
+type TPanelState<TValues extends object> = {
+	draft: TValues;
+	open: boolean;
 };
 
 export const blankToUndefined = (
@@ -30,24 +35,31 @@ export const definedCount = (values: readonly unknown[]): number =>
 export const useFilterPanel = <TValues extends object>(
 	options: TFilterPanelOptions<TValues>,
 ): TFilterPanel<TValues> => {
-	const [draft, setDraft] = useState<TValues>(options.applied);
-	const [open, setOpen] = useState(false);
+	const [state, setState] = createSignal<TPanelState<TValues>>({
+		draft: untrack(options.applied),
+		open: false,
+	});
+	const patchState = (patch: Partial<TPanelState<TValues>>): void => {
+		setState((current) => ({ ...current, ...patch }));
+	};
 
 	return {
-		draft,
-		activeCount: options.count(options.applied),
-		open,
-		onOpenChange: (next: boolean): void => {
-			setDraft(options.applied);
-			setOpen(next);
+		draft: (): TValues => state().draft,
+		activeCount: (): number => options.count(options.applied()),
+		open: (): boolean => state().open,
+		onOpenChange: (next: boolean): void =>
+			patchState({ draft: options.applied(), open: next }),
+		onDraftChange: (patch: Partial<TValues>): void => {
+			setState((current) => ({
+				...current,
+				draft: { ...current.draft, ...patch },
+			}));
 		},
-		onDraftChange: (patch: Partial<TValues>): void =>
-			setDraft((current) => ({ ...current, ...patch })),
 		onApply: (): void => {
-			options.commit(options.normalize(draft));
-			setOpen(false);
+			options.commit(options.normalize(state().draft));
+			patchState({ open: false });
 		},
-		onReset: (): void => setDraft(options.empty),
+		onReset: (): void => patchState({ draft: options.empty }),
 		onClear: (): void => options.commit(options.empty),
 	};
 };

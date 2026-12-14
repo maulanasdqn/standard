@@ -1,4 +1,5 @@
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import { match } from "ts-pattern";
 import {
 	ACCOUNT_TAB,
@@ -8,7 +9,7 @@ import {
 const accountRouteApi = getRouteApi("/_authenticated/account/");
 
 export type TAccountTabState = {
-	tab: TAccountTab;
+	tab: Accessor<TAccountTab>;
 	onTabChange: (next: string) => void;
 };
 
@@ -20,10 +21,10 @@ const tabOf = (value: string): TAccountTab =>
 
 export const useAccountTab = (): TAccountTabState => {
 	const navigate = accountRouteApi.useNavigate();
-	const { tab } = accountRouteApi.useSearch();
+	const search = accountRouteApi.useSearch();
 
 	return {
-		tab: tab ?? ACCOUNT_TAB.PROFILE,
+		tab: (): TAccountTab => search().tab ?? ACCOUNT_TAB.PROFILE,
 		onTabChange: (next: string): void =>
 			void navigate({ search: { tab: tabOf(next) }, replace: true }),
 	};

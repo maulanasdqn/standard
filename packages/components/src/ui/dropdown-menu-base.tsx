@@ -1,46 +1,50 @@
-import type * as React from "react";
-import type { FC, ReactElement } from "react";
+import { DropdownMenu as DropdownMenuPrimitive } from "@kobalte/core/dropdown-menu";
+import type { ComponentProps, JSX, ValidComponent } from "@solidjs/web";
+import { type Component, omit } from "solid-js";
+import { dialogFocusKeep } from "../lib/dialog-focus.ts";
+import type { TPolymorphicProps, TStyledProps } from "../lib/polymorphic.ts";
+import { usePopperSide } from "../lib/use-popper-side.ts";
 import { cn } from "../lib/utils.ts";
-import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 
-export const DropdownMenu: FC<
-	React.ComponentProps<typeof DropdownMenuPrimitive.Root>
-> = (props): ReactElement => {
-	return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />;
-};
+const MENU_GUTTER = 4;
 
-export const DropdownMenuPortal: FC<
-	React.ComponentProps<typeof DropdownMenuPrimitive.Portal>
-> = (props): ReactElement => {
-	return (
-		<DropdownMenuPrimitive.Portal data-slot="dropdown-menu-portal" {...props} />
-	);
-};
+export const DropdownMenu: Component<
+	ComponentProps<typeof DropdownMenuPrimitive>
+> = (props): JSX.Element => (
+	<DropdownMenuPrimitive placement="bottom" gutter={MENU_GUTTER} {...props} />
+);
 
-export const DropdownMenuTrigger: FC<
-	React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>
-> = (props): ReactElement => {
-	return (
-		<DropdownMenuPrimitive.Trigger
-			data-slot="dropdown-menu-trigger"
-			{...props}
-		/>
-	);
-};
+export const DropdownMenuPortal: Component<
+	ComponentProps<typeof DropdownMenuPrimitive.Portal>
+> = (props): JSX.Element => <DropdownMenuPrimitive.Portal {...props} />;
 
-export const DropdownMenuContent: FC<
-	React.ComponentProps<typeof DropdownMenuPrimitive.Content>
-> = (props): ReactElement => {
-	const { className, sideOffset = 4, ...rest } = props;
+export const DropdownMenuTrigger = <TElement extends ValidComponent = "button">(
+	props: TPolymorphicProps<TElement>,
+): JSX.Element => (
+	<DropdownMenuPrimitive.Trigger
+		data-slot="dropdown-menu-trigger"
+		{...(props as TStyledProps)}
+	/>
+);
+
+export const DropdownMenuContent: Component<
+	ComponentProps<typeof DropdownMenuPrimitive.Content<"div">>
+> = (props): JSX.Element => {
+	const rest = omit(props, "class", "onCloseAutoFocus");
+	const side = usePopperSide();
 
 	return (
 		<DropdownMenuPrimitive.Portal>
 			<DropdownMenuPrimitive.Content
 				data-slot="dropdown-menu-content"
-				sideOffset={sideOffset}
-				className={cn(
-					"z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[8rem] origin-(--radix-dropdown-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95",
-					className,
+				data-side={side()}
+				onCloseAutoFocus={(event): void => {
+					dialogFocusKeep();
+					props.onCloseAutoFocus?.(event);
+				}}
+				class={cn(
+					"z-50 max-h-(--kb-popper-content-available-height) min-w-[8rem] origin-(--kb-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95",
+					props.class,
 				)}
 				{...rest}
 			/>
@@ -48,89 +52,89 @@ export const DropdownMenuContent: FC<
 	);
 };
 
-export const DropdownMenuGroup: FC<
-	React.ComponentProps<typeof DropdownMenuPrimitive.Group>
-> = (props): ReactElement => {
-	return (
-		<DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
-	);
-};
+export const DropdownMenuGroup: Component<
+	ComponentProps<typeof DropdownMenuPrimitive.Group<"div">>
+> = (props): JSX.Element => (
+	<DropdownMenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />
+);
 
-type TDropdownMenuItemProps = React.ComponentProps<
-	typeof DropdownMenuPrimitive.Item
-> & {
+type TDropdownMenuItemProps = {
 	inset?: boolean;
 	variant?: "default" | "destructive";
+	disabled?: boolean;
+	closeOnSelect?: boolean;
+	textValue?: string;
+	onSelect?: () => void;
 };
 
-export const DropdownMenuItem: FC<TDropdownMenuItemProps> = (
-	props,
-): ReactElement => {
-	const { className, inset, variant = "default", ...rest } = props;
+export const DropdownMenuItem = <TElement extends ValidComponent = "div">(
+	props: TPolymorphicProps<TElement, TDropdownMenuItemProps>,
+): JSX.Element => {
+	const rest: TStyledProps = omit(props, "class", "inset", "variant");
 
 	return (
 		<DropdownMenuPrimitive.Item
 			data-slot="dropdown-menu-item"
-			data-inset={inset}
-			data-variant={variant}
-			className={cn(
-				"relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!",
-				className,
+			data-inset={props.inset ? "" : undefined}
+			data-variant={props.variant ?? "default"}
+			class={cn(
+				"relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 data-inset:pl-8 data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-destructive/10 data-[variant=destructive]:data-highlighted:text-destructive dark:data-[variant=destructive]:data-highlighted:bg-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground data-[variant=destructive]:*:[svg]:text-destructive!",
+				props.class,
 			)}
 			{...rest}
 		/>
 	);
 };
 
-type TDropdownMenuLabelProps = React.ComponentProps<
-	typeof DropdownMenuPrimitive.Label
+type TDropdownMenuLabelProps = ComponentProps<
+	typeof DropdownMenuPrimitive.GroupLabel<"span">
 > & {
 	inset?: boolean;
 };
 
-export const DropdownMenuLabel: FC<TDropdownMenuLabelProps> = (
+export const DropdownMenuLabel: Component<TDropdownMenuLabelProps> = (
 	props,
-): ReactElement => {
-	const { className, inset, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class", "inset");
 
 	return (
-		<DropdownMenuPrimitive.Label
+		<DropdownMenuPrimitive.GroupLabel
 			data-slot="dropdown-menu-label"
-			data-inset={inset}
-			className={cn(
-				"px-2 py-1.5 text-sm font-medium data-[inset]:pl-8",
-				className,
+			data-inset={props.inset ? "" : undefined}
+			class={cn(
+				"block px-2 py-1.5 text-sm font-medium data-inset:pl-8",
+				props.class,
 			)}
 			{...rest}
 		/>
 	);
 };
 
-export const DropdownMenuSeparator: FC<
-	React.ComponentProps<typeof DropdownMenuPrimitive.Separator>
-> = (props): ReactElement => {
-	const { className, ...rest } = props;
+export const DropdownMenuSeparator: Component<
+	ComponentProps<typeof DropdownMenuPrimitive.Separator<"hr">>
+> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<DropdownMenuPrimitive.Separator
 			data-slot="dropdown-menu-separator"
-			className={cn("-mx-1 my-1 h-px bg-border", className)}
+			class={cn("-mx-1 my-1 h-px border-0 bg-border", props.class)}
 			{...rest}
 		/>
 	);
 };
 
-export const DropdownMenuShortcut: FC<React.ComponentProps<"span">> = (
+export const DropdownMenuShortcut: Component<ComponentProps<"span">> = (
 	props,
-): ReactElement => {
-	const { className, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<span
 			data-slot="dropdown-menu-shortcut"
-			className={cn(
+			class={cn(
 				"ml-auto text-xs tracking-widest text-muted-foreground",
-				className,
+				props.class,
 			)}
 			{...rest}
 		/>

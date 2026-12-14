@@ -1,5 +1,6 @@
 import { A, O } from "@mobily/ts-belt";
-import { useMatchRoute, useRouterState } from "@tanstack/react-router";
+import { useMatchRoute, useRouterState } from "@tanstack/solid-router";
+import { createMemo } from "solid-js";
 import { navActiveTarget } from "#/libs/nav/nav-active.ts";
 import {
 	NAV_ITEMS,
@@ -24,14 +25,16 @@ export const useNavSelection = (): TNavSelection => {
 		select: (state): boolean => state.status === ROUTER_STATUS.PENDING,
 	});
 
-	const active = navActiveTarget(
-		NAV_TARGETS,
-		(target): boolean =>
-			!!matchRoute({ to: target, fuzzy: true, pending: isNavigating }),
+	const active = createMemo((): TNavTarget | undefined =>
+		navActiveTarget(
+			NAV_TARGETS,
+			(target): boolean =>
+				!!matchRoute({ to: target, fuzzy: true, pending: isNavigating() })(),
+		),
 	);
 
 	return {
 		isActive: (target: TNavItem["to"]): boolean =>
-			active !== undefined && target === active,
+			active() !== undefined && target === active(),
 	};
 };

@@ -1,29 +1,25 @@
-import { motion } from "motion/react";
-import type {
-	FC,
-	KeyboardEvent,
-	MouseEvent,
-	ReactElement,
-	ReactNode,
-} from "react";
+import { motion } from "@app/solid/motion";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
+import type { TClass } from "../lib/polymorphic.ts";
 import { cn } from "../lib/utils.ts";
 import { MOTION_DURATION, MOTION_EASE_OUT, rowDelay } from "./motion-tokens.ts";
 
 type TMotionTableRowProps = {
-	children: ReactNode;
+	children: JSX.Element;
 	index: number;
-	className?: string;
-	tabIndex?: number;
-	onClick?: (event: MouseEvent<HTMLTableRowElement>) => void;
-	onKeyDown?: (event: KeyboardEvent<HTMLTableRowElement>) => void;
+	class?: TClass;
+	tabindex?: number;
+	onClick?: JSX.EventHandler<HTMLTableRowElement, MouseEvent>;
+	onKeyDown?: JSX.EventHandler<HTMLTableRowElement, KeyboardEvent>;
 };
 
-export const MotionTableRow: FC<TMotionTableRowProps> = (
+export const MotionTableRow: Component<TMotionTableRowProps> = (
 	props,
-): ReactElement => (
+): JSX.Element => (
 	<motion.tr
-		className={cn("hover:bg-muted/50", props.className)}
-		tabIndex={props.tabIndex}
+		class={cn("hover:bg-muted/50", props.class)}
+		tabindex={props.tabindex}
 		onClick={props.onClick}
 		onKeyDown={props.onKeyDown}
 		initial={{ opacity: 0, y: 6 }}

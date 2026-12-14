@@ -1,7 +1,7 @@
 import { DASHBOARD_MESSAGE } from "@app/messages";
 import { PERMISSION, type TPermission } from "@app/permissions";
-import type { LinkProps } from "@tanstack/react-router";
-import type { FC } from "react";
+import type { LinkProps } from "@tanstack/solid-router";
+import type { Component } from "solid-js";
 import {
 	NoteStat,
 	RoleStat,
@@ -20,7 +20,7 @@ export type TDashboardStatId =
 export type TDashboardStat = {
 	id: TDashboardStatId;
 	permissions: readonly TPermission[];
-	component: FC;
+	component: Component;
 };
 
 export type TDashboardAction = {

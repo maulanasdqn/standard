@@ -37,6 +37,15 @@ describe("searchLenient", () => {
 		});
 	});
 
+	it("replaces a rejected optional value in the search the router merges", (): void => {
+		const raw = fromUrl({ attachments: "nonsense", search: "kept" });
+
+		expect({ ...raw, ...validate(raw) }).toMatchObject({
+			attachments: undefined,
+			search: "kept",
+		});
+	});
+
 	it("ignores a key the schema does not know", (): void => {
 		expect(validate(fromUrl({ unknown: "value" }))).not.toHaveProperty(
 			"unknown",

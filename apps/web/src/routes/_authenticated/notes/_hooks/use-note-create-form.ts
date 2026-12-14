@@ -1,5 +1,6 @@
 import { noteCreateInputSchema } from "@app/schemas";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import type { z } from "zod";
 import {
 	type TConfirmedForm,
@@ -11,26 +12,20 @@ type TCreateNoteFormValues = z.input<typeof noteCreateInputSchema>;
 
 const DEFAULT_VALUES: TCreateNoteFormValues = { title: "", body: "" };
 
-type TNoteCreateForm = TConfirmedForm<
-	TCreateNoteFormValues,
-	typeof noteCreateInputSchema
-> & {
-	isPending: boolean;
+type TNoteCreateForm = TConfirmedForm<TCreateNoteFormValues> & {
+	isPending: Accessor<boolean>;
 };
 
 export const useNoteCreateForm = (): TNoteCreateForm => {
 	const navigate = useNavigate();
-	const noteCreate = useNoteCreate();
+	const noteCreate = useNoteCreate(() => void navigate({ to: "/notes" }));
 
-	const confirmed = useConfirmedForm({
+	const confirmed = useConfirmedForm<TCreateNoteFormValues>({
 		defaultValues: DEFAULT_VALUES,
 		schema: noteCreateInputSchema,
 		run: (value): void =>
-			noteCreate.mutate(
-				{ title: value.title, body: value.body ?? "" },
-				{ onSuccess: () => void navigate({ to: "/notes" }) },
-			),
+			void noteCreate.mutate({ title: value.title, body: value.body ?? "" }),
 	});
 
-	return { ...confirmed, isPending: noteCreate.isPending };
+	return { ...confirmed, isPending: (): boolean => noteCreate.isPending };
 };

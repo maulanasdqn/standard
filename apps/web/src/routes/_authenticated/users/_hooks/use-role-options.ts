@@ -1,17 +1,16 @@
 import { A } from "@mobily/ts-belt";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { roleListOptions } from "#/routes/_authenticated/roles/_hooks/use-roles.ts";
+import { type Accessor, createMemo } from "solid-js";
+import { useRoleList } from "#/routes/_authenticated/roles/_hooks/use-roles.ts";
 
 export type TRoleOption = {
 	value: string;
 	label: string;
 };
 
-export const useRoleOptions = (): readonly TRoleOption[] => {
-	const { data } = useSuspenseQuery(roleListOptions());
+export const useRoleOptions = (): Accessor<readonly TRoleOption[]> => {
+	const roles = useRoleList();
 
-	return A.map(data.items, (role) => ({
-		value: role.key,
-		label: role.label,
-	}));
+	return createMemo((): readonly TRoleOption[] =>
+		A.map(roles().items, (role) => ({ value: role.key, label: role.label })),
+	);
 };

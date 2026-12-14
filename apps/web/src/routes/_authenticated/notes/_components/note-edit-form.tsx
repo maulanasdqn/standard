@@ -1,3 +1,5 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Button } from "@app/components/ui/button";
 import {
 	Card,
@@ -8,8 +10,7 @@ import {
 import { CardHeading } from "@app/components/ui/card-heading";
 import { APP_MESSAGE, NOTE_MESSAGE } from "@app/messages";
 import type { TNote } from "@app/schemas";
-import { Link } from "@tanstack/react-router";
-import type { FC, ReactElement } from "react";
+import { Link } from "@tanstack/solid-router";
 import { ConfirmDialog } from "#/routes/_authenticated/_components/confirm-dialog.tsx";
 import {
 	NoteBodyField,
@@ -21,8 +22,12 @@ type TNoteEditFormProps = {
 	note: TNote;
 };
 
-export const NoteEditForm: FC<TNoteEditFormProps> = (props): ReactElement => {
-	const { form, onSubmit, confirm, isPending } = useNoteEditForm(props.note);
+export const NoteEditForm: Component<TNoteEditFormProps> = (
+	props,
+): JSX.Element => {
+	const { form, onSubmit, confirm, isPending } = useNoteEditForm(
+		() => props.note,
+	);
 
 	return (
 		<form onSubmit={onSubmit}>
@@ -32,41 +37,41 @@ export const NoteEditForm: FC<TNoteEditFormProps> = (props): ReactElement => {
 						{NOTE_MESSAGE.DETAILS_TITLE}
 					</CardHeading>
 				</CardHeader>
-				<CardContent className="flex flex-col gap-6">
+				<CardContent class="flex flex-col gap-6">
 					<form.Field name="title">
-						{(field) => (
+						{(field): JSX.Element => (
 							<NoteTitleField
-								id={field.name}
-								value={field.state.value}
-								errors={field.state.meta.errors}
-								onBlur={field.handleBlur}
-								onChange={field.handleChange}
+								id={field().name}
+								value={field().state.value}
+								errors={field().state.meta.errors}
+								onBlur={() => field().handleBlur()}
+								onChange={(next) => field().handleChange(next)}
 							/>
 						)}
 					</form.Field>
 					<form.Field name="body">
-						{(field) => (
+						{(field): JSX.Element => (
 							<NoteBodyField
-								id={field.name}
-								value={field.state.value ?? ""}
-								errors={field.state.meta.errors}
-								onBlur={field.handleBlur}
-								onChange={field.handleChange}
+								id={field().name}
+								value={field().state.value ?? ""}
+								errors={field().state.meta.errors}
+								onBlur={() => field().handleBlur()}
+								onChange={(next) => field().handleChange(next)}
 							/>
 						)}
 					</form.Field>
 				</CardContent>
-				<CardFooter className="justify-end gap-2 border-t pt-6">
-					<Button variant="outline" asChild>
-						<Link to="/notes">{APP_MESSAGE.CANCEL}</Link>
+				<CardFooter class="justify-end gap-2 border-t pt-6">
+					<Button as={Link} to="/notes" variant="outline">
+						{APP_MESSAGE.CANCEL}
 					</Button>
-					<Button type="submit" pending={isPending}>
-						{isPending ? NOTE_MESSAGE.SAVING : NOTE_MESSAGE.SAVE_CHANGES}
+					<Button type="submit" pending={isPending()}>
+						{isPending() ? NOTE_MESSAGE.SAVING : NOTE_MESSAGE.SAVE_CHANGES}
 					</Button>
 				</CardFooter>
 			</Card>
 			<ConfirmDialog
-				open={confirm.open}
+				open={confirm.open()}
 				title={NOTE_MESSAGE.UPDATE_CONFIRM_TITLE}
 				description={NOTE_MESSAGE.UPDATE_CONFIRM_DESCRIPTION}
 				onOpenChange={confirm.onOpenChange}

@@ -1,7 +1,8 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Field } from "@app/components/ui/field";
 import { Input } from "@app/components/ui/input";
 import { TABLE_MESSAGE } from "@app/messages";
-import type { FC, ReactElement, ReactNode } from "react";
 import type { TDayRange } from "#/libs/table/day-range.ts";
 
 type TDateRangeFieldsProps = {
@@ -9,32 +10,32 @@ type TDateRangeFieldsProps = {
 	label: string;
 	range: TDayRange;
 	onChange: (patch: TDayRange) => void;
-	children?: ReactNode;
+	children?: JSX.Element;
 };
 
 const BOUND_LABEL_CLASS = "text-xs text-muted-foreground";
 
-export const DateRangeFields: FC<TDateRangeFieldsProps> = (
+export const DateRangeFields: Component<TDateRangeFieldsProps> = (
 	props,
-): ReactElement => (
-	<div className="grid gap-1.5">
-		<span className="text-sm font-medium">{props.label}</span>
+): JSX.Element => (
+	<div class="grid gap-1.5">
+		<span class="text-sm font-medium">{props.label}</span>
 		{props.children}
-		<div className="grid grid-cols-2 gap-2">
+		<div class="grid grid-cols-2 gap-2">
 			<Field
 				id={`${props.idPrefix}-from`}
 				label={TABLE_MESSAGE.FILTER_FROM}
-				className="gap-1"
-				labelClassName={BOUND_LABEL_CLASS}
+				class="gap-1"
+				labelClass={BOUND_LABEL_CLASS}
 			>
-				{(control): ReactElement => (
+				{(control): JSX.Element => (
 					<Input
 						{...control}
 						type="date"
 						max={props.range.dateTo}
 						value={props.range.dateFrom ?? ""}
-						onChange={(event) =>
-							props.onChange({ dateFrom: event.target.value })
+						onInput={(event) =>
+							props.onChange({ dateFrom: event.currentTarget.value })
 						}
 					/>
 				)}
@@ -42,16 +43,18 @@ export const DateRangeFields: FC<TDateRangeFieldsProps> = (
 			<Field
 				id={`${props.idPrefix}-to`}
 				label={TABLE_MESSAGE.FILTER_TO}
-				className="gap-1"
-				labelClassName={BOUND_LABEL_CLASS}
+				class="gap-1"
+				labelClass={BOUND_LABEL_CLASS}
 			>
-				{(control): ReactElement => (
+				{(control): JSX.Element => (
 					<Input
 						{...control}
 						type="date"
 						min={props.range.dateFrom}
 						value={props.range.dateTo ?? ""}
-						onChange={(event) => props.onChange({ dateTo: event.target.value })}
+						onInput={(event) =>
+							props.onChange({ dateTo: event.currentTarget.value })
+						}
 					/>
 				)}
 			</Field>

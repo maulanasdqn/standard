@@ -1,8 +1,9 @@
 import { canAll, canAny, type TPermission } from "@app/permissions";
+import type { Accessor } from "solid-js";
 import { useGrantedPermissions } from "./permissions-provider.tsx";
 
 export type TUsePermissions = {
-	permissions: readonly TPermission[];
+	permissions: Accessor<readonly TPermission[]>;
 	canAll: (required: readonly TPermission[]) => boolean;
 	canAny: (required: readonly TPermission[]) => boolean;
 };
@@ -13,8 +14,8 @@ export const usePermissions = (): TUsePermissions => {
 	return {
 		permissions,
 		canAll: (required: readonly TPermission[]): boolean =>
-			canAll(permissions, required),
+			canAll(permissions(), required),
 		canAny: (required: readonly TPermission[]): boolean =>
-			canAny(permissions, required),
+			canAny(permissions(), required),
 	};
 };

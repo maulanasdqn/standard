@@ -1,18 +1,19 @@
 import { PermissionsProvider } from "@app/components/guard/permissions-provider";
-import type { FC, ReactElement, ReactNode } from "react";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { useSession } from "#/libs/auth/use-session.ts";
 
 type TAppPermissionsProps = {
-	children: ReactNode;
+	children: JSX.Element;
 };
 
-export const AppPermissions: FC<TAppPermissionsProps> = (
+export const AppPermissions: Component<TAppPermissionsProps> = (
 	props,
-): ReactElement => {
+): JSX.Element => {
 	const session = useSession();
 
 	return (
-		<PermissionsProvider permissions={session?.permissions ?? []}>
+		<PermissionsProvider permissions={session()?.permissions ?? []}>
 			{props.children}
 		</PermissionsProvider>
 	);

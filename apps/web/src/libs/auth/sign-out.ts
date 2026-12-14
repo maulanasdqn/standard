@@ -1,4 +1,4 @@
-import type { QueryClient } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/solid-query";
 import { match, P } from "ts-pattern";
 
 export type TSignOutResult = { error?: unknown };

@@ -1,4 +1,4 @@
-import { createContext, useContext } from "react";
+import { type Accessor, createContext, useContext } from "solid-js";
 import { match, P } from "ts-pattern";
 
 export const SIDEBAR_WIDTH = "16rem";
@@ -33,12 +33,12 @@ export type TSidebarCollapsible =
 	(typeof SIDEBAR_COLLAPSIBLE)[keyof typeof SIDEBAR_COLLAPSIBLE];
 
 export type TSidebarContextProps = {
-	state: TSidebarOpenState;
-	open: boolean;
+	state: Accessor<TSidebarOpenState>;
+	open: Accessor<boolean>;
 	setOpen: (open: boolean) => void;
-	openMobile: boolean;
+	openMobile: Accessor<boolean>;
 	setOpenMobile: (open: boolean) => void;
-	isMobile: boolean;
+	isMobile: Accessor<boolean>;
 	toggleSidebar: () => void;
 };
 

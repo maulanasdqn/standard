@@ -1,5 +1,6 @@
-import { AnimatePresence, motion } from "motion/react";
-import type { FC, ReactElement } from "react";
+import { motion, Presence } from "@app/solid/motion";
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { match, P } from "ts-pattern";
 import { MOTION_DURATION } from "../motion/motion-tokens.ts";
 
@@ -41,17 +42,14 @@ export const fieldErrorMessage = (
 	source: TFieldErrorSource,
 ): string | undefined => issueMessage(resolve(source));
 
-export const FieldError: FC<TFieldErrorProps> = (props): ReactElement => {
-	const message = fieldErrorMessage(props);
-
-	return (
-		<AnimatePresence initial={false}>
-			{message !== undefined && (
+export const FieldError: Component<TFieldErrorProps> = (props): JSX.Element => (
+	<Presence initial={false}>
+		<Show when={fieldErrorMessage(props)} keyed>
+			{(message): JSX.Element => (
 				<motion.p
-					key={message}
 					id={props.id}
 					role="alert"
-					className="text-xs text-destructive"
+					class="text-xs text-destructive"
 					initial={{ opacity: 0, y: -4, x: -2 }}
 					animate={{ opacity: 1, y: 0, x: [0, -3, 3, -2, 0] }}
 					exit={{ opacity: 0, y: -4 }}
@@ -60,6 +58,6 @@ export const FieldError: FC<TFieldErrorProps> = (props): ReactElement => {
 					{message}
 				</motion.p>
 			)}
-		</AnimatePresence>
-	);
-};
+		</Show>
+	</Presence>
+);

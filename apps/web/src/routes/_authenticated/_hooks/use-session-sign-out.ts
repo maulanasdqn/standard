@@ -1,7 +1,7 @@
 import { AUTH_MESSAGE } from "@app/messages";
-import { useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/solid-query";
+import { useNavigate } from "@tanstack/solid-router";
+import { toast } from "solid-sonner";
 import { authClient } from "#/libs/auth/client.ts";
 import { sessionClear } from "#/libs/auth/session-store.ts";
 import { signOutPerform } from "#/libs/auth/sign-out.ts";

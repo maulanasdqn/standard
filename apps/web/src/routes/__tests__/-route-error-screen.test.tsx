@@ -1,40 +1,76 @@
+import type { JSX } from "@solidjs/web";
 import { ERROR_MESSAGE } from "@app/messages";
 import { ORPCError } from "@orpc/client";
-import { cleanup, render, screen } from "@testing-library/react";
-import type { PropsWithChildren, ReactElement } from "react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EForbidden } from "#/libs/auth/forbidden.ts";
+import { EServerUnreachable } from "#/libs/auth/server-unreachable.ts";
 import { ORPC_ERROR_CODE } from "#/libs/orpc/record-not-found.ts";
 import { RouteErrorScreen } from "#/routes/_components/route-error-screen.tsx";
 
 const DETAIL_PATH = "/users/abc/edit";
 const LIST_PATH = "/users";
 
-type TLinkProps = PropsWithChildren<{ to: string }>;
+type TLinkProps = { to: string; children: JSX.Element };
 type TRouterState = {
 	location: { pathname: string };
 	isLoading: boolean;
 };
 
-vi.mock("@tanstack/react-router", () => ({
-	Link: (props: TLinkProps): ReactElement => (
+const spies = vi.hoisted(() => ({
+	invalidate: vi.fn(async (): Promise<void> => undefined),
+	sessionRefresh: vi.fn(async (): Promise<void> => undefined),
+}));
+
+vi.mock("#/libs/auth/session.ts", () => ({
+	sessionRefresh: spies.sessionRefresh,
+}));
+
+vi.mock("@tanstack/solid-router", () => ({
+	Link: (props: TLinkProps): JSX.Element => (
 		<a href={props.to}>{props.children}</a>
 	),
 	useRouter: (): { invalidate: () => Promise<void> } => ({
-		invalidate: async (): Promise<void> => undefined,
+		invalidate: spies.invalidate,
 	}),
-	useRouterState: <TSelected,>(options: {
-		select: (state: TRouterState) => TSelected;
-	}): TSelected =>
-		options.select({ location: { pathname: DETAIL_PATH }, isLoading: false }),
+	useRouterState:
+		<TSelected,>(options: {
+			select: (state: TRouterState) => TSelected;
+		}): (() => TSelected) =>
+		(): TSelected =>
+			options.select({ location: { pathname: DETAIL_PATH }, isLoading: false }),
 }));
 
 const renderFor = (error: Error): void => {
-	render(<RouteErrorScreen error={error} reset={(): void => undefined} />);
+	render(
+		(): JSX.Element => (
+			<RouteErrorScreen error={error} reset={(): void => undefined} />
+		),
+	);
 };
 
+const retryPress = (): boolean =>
+	fireEvent.click(screen.getByRole("button", { name: ERROR_MESSAGE.RETRY }));
+
 describe("RouteErrorScreen", () => {
-	afterEach(cleanup);
+	beforeEach((): void => {
+		vi.clearAllMocks();
+	});
+
+	it("asks for the session again when the server was unreachable", (): void => {
+		renderFor(new EServerUnreachable());
+		retryPress();
+
+		expect(spies.sessionRefresh).toHaveBeenCalledOnce();
+	});
+
+	it("loads the route again after any other failure", (): void => {
+		renderFor(new Error(ERROR_MESSAGE.UNEXPECTED_TITLE));
+		retryPress();
+
+		expect(spies.invalidate).toHaveBeenCalledOnce();
+		expect(spies.sessionRefresh).not.toHaveBeenCalled();
+	});
 
 	it("explains a missing record and links back to its list", (): void => {
 		renderFor(new ORPCError(ORPC_ERROR_CODE.NOT_FOUND));

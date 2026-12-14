@@ -1,5 +1,6 @@
 import { Input } from "@app/components/ui/input";
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import type { TSearchControl } from "#/libs/forms/use-search-form.ts";
 import { useListSearchForm } from "#/routes/_authenticated/_hooks/use-list-search-form.ts";
 
@@ -9,20 +10,23 @@ export type TSearchBoxProps = {
 	label: string;
 };
 
-export const SearchBox: FC<TSearchBoxProps> = (props): ReactElement => {
-	const { form, onSubmit } = useListSearchForm(props.control);
+export const SearchBox: Component<TSearchBoxProps> = (props): JSX.Element => {
+	const { form, onSubmit } = useListSearchForm({
+		value: () => props.control.value(),
+		onChange: (next) => props.control.onChange(next),
+	});
 
 	return (
-		<form onSubmit={onSubmit} className="max-w-sm">
+		<form onSubmit={onSubmit} class="max-w-sm">
 			<form.Field name="search">
-				{(field) => (
+				{(field): JSX.Element => (
 					<Input
 						type="search"
 						placeholder={props.placeholder}
 						aria-label={props.label}
-						value={field.state.value ?? ""}
-						onBlur={field.handleBlur}
-						onChange={(event) => field.handleChange(event.target.value)}
+						value={field().state.value ?? ""}
+						onBlur={() => field().handleBlur()}
+						onInput={(event) => field().handleChange(event.currentTarget.value)}
 					/>
 				)}
 			</form.Field>

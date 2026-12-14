@@ -9,7 +9,6 @@
 		"./guard/use-permissions": "./src/guard/use-permissions.ts",
 		"./hooks/use-mobile": "./src/hooks/use-mobile.ts",
 		"./lib/utils": "./src/lib/utils.ts",
-		"./skeleton/skeleton-slots": "./src/skeleton/skeleton-slots.ts",
 		"./skeleton/*": "./src/skeleton/*.tsx",
 		"./theme.css": "./theme.css",
 		"./ui/*": "./src/ui/*.tsx",
@@ -22,29 +21,24 @@
 	},
 	"dependencies": {
 		"@app/permissions": "workspace:*",
+		"@app/solid": "workspace:*",
+		"@kobalte/core": "catalog:",
+		"@lucide/solid": "catalog:",
 		"@mobily/ts-belt": "catalog:",
-		"@tanstack/react-store": "catalog:",
+		"@solidjs/web": "catalog:",
+		"@tanstack/solid-store": "catalog:",
 		"@tanstack/store": "catalog:",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
-		"lucide-react": "catalog:",
 		"motion": "catalog:",
-		"radix-ui": "^1.8.3",
+		"solid-js": "catalog:",
 		"tailwind-merge": "^3.7.3",
 		"ts-pattern": "catalog:"
 	},
-	"peerDependencies": {
-		"react": "^19.0.0",
-		"react-dom": "^19.0.0"
-	},
 	"devDependencies": {
-		"@testing-library/dom": "catalog:",
-		"@testing-library/react": "catalog:",
-		"@types/react": "catalog:",
-		"@types/react-dom": "catalog:",
+		"@solidjs/testing-library": "catalog:",
+		"@solidjs/vite-plugin": "catalog:",
 		"jsdom": "catalog:",
-		"react": "catalog:",
-		"react-dom": "catalog:",
 		"typescript": "catalog:",
 		"vitest": "catalog:"
 	}

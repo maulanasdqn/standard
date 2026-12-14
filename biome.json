@@ -46,9 +46,6 @@
 		"enabled": true,
 		"rules": {
 			"preset": "recommended",
-			"correctness": {
-				"useExhaustiveDependencies": "off"
-			},
 			"suspicious": {
 				"noArrayIndexKey": "off"
 			},
@@ -57,9 +54,9 @@
 					"level": "error",
 					"options": {
 						"paths": {
-							"react": {
-								"importNames": ["useEffect", "useLayoutEffect"],
-								"message": "useEffect is banned: seed a Store, read a useStore selector, or use a ref callback that returns its cleanup."
+							"solid-js": {
+								"importNames": ["createEffect", "createRenderEffect"],
+								"message": "Effects live in @app/solid only: derive the value with a memo, read a Store, or use onSettled, which returns its cleanup."
 							}
 						}
 					}
@@ -85,25 +82,22 @@
 	},
 	"overrides": [
 		{
+			"includes": ["**/packages/solid/src/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": "off"
+					}
+				}
+			}
+		},
+		{
 			"includes": ["**/*.astro"],
 			"linter": {
 				"rules": {
 					"correctness": {
 						"noUnusedVariables": "off",
 						"noUnusedImports": "off"
-					}
-				}
-			}
-		},
-		{
-			"includes": ["**/packages/components/src/ui/**"],
-			"linter": {
-				"rules": {
-					"suspicious": {
-						"noExplicitAny": "off"
-					},
-					"style": {
-						"noNonNullAssertion": "off"
 					}
 				}
 			}

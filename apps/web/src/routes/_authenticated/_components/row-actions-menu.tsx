@@ -7,10 +7,10 @@ import {
 	DropdownMenuTrigger,
 } from "@app/components/ui/dropdown-menu";
 import { APP_MESSAGE } from "@app/messages";
+import { MoreHorizontal } from "@lucide/solid";
 import { A } from "@mobily/ts-belt";
-import { MoreHorizontal } from "lucide-react";
-import { type FC, Fragment, type ReactElement } from "react";
-import { match } from "ts-pattern";
+import { Dynamic, type JSX } from "@solidjs/web";
+import { type Component, For, Show } from "solid-js";
 import type { TRowAction } from "#/routes/_authenticated/_constants/row-action.ts";
 import { useVisibleRowActions } from "#/routes/_authenticated/_hooks/use-visible-row-actions.ts";
 
@@ -18,41 +18,46 @@ type TRowActionsMenuProps = {
 	actions: readonly TRowAction[];
 };
 
-export const RowActionsMenu: FC<TRowActionsMenuProps> = (
+export const RowActionsMenu: Component<TRowActionsMenuProps> = (
 	props,
-): ReactElement => {
-	const visible = useVisibleRowActions(props.actions);
+): JSX.Element => {
+	const visible = useVisibleRowActions(() => props.actions);
 
-	return match(A.isEmpty(visible))
-		.with(true, () => <Fragment />)
-		.otherwise(() => (
-			<DropdownMenu modal={false}>
-				<DropdownMenuTrigger asChild>
-					<Button
-						variant="ghost"
-						size="icon-sm"
-						pending={A.some(visible, (action) => action.pending === true)}
-						aria-label={APP_MESSAGE.ROW_ACTIONS}
-						className="data-[state=open]:bg-accent"
-					>
-						<MoreHorizontal />
-					</Button>
+	return (
+		<Show when={A.isNotEmpty(visible())}>
+			<DropdownMenu placement="bottom-end">
+				<DropdownMenuTrigger
+					as={Button}
+					variant="ghost"
+					size="icon-sm"
+					pending={A.some(visible(), (action) => action.pending === true)}
+					aria-label={APP_MESSAGE.ROW_ACTIONS}
+					class="data-expanded:bg-accent"
+				>
+					<MoreHorizontal />
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="end" className="w-40">
-					{A.mapWithIndex(visible, (index, action) => (
-						<Fragment key={action.id}>
-							{action.destructive && index > 0 && <DropdownMenuSeparator />}
-							<DropdownMenuItem
-								variant={action.destructive ? "destructive" : "default"}
-								disabled={action.disabled === true || action.pending === true}
-								onSelect={action.onSelect}
-							>
-								<action.icon />
-								{action.label}
-							</DropdownMenuItem>
-						</Fragment>
-					))}
+				<DropdownMenuContent class="w-40">
+					<For each={visible()} keyed={(action): string => action.id}>
+						{(action, index): JSX.Element => (
+							<>
+								<Show when={action().destructive && index() > 0}>
+									<DropdownMenuSeparator />
+								</Show>
+								<DropdownMenuItem
+									variant={action().destructive ? "destructive" : "default"}
+									disabled={
+										action().disabled === true || action().pending === true
+									}
+									onSelect={() => action().onSelect()}
+								>
+									<Dynamic component={action().icon} />
+									{action().label}
+								</DropdownMenuItem>
+							</>
+						)}
+					</For>
 				</DropdownMenuContent>
 			</DropdownMenu>
-		));
+		</Show>
+	);
 };

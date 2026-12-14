@@ -1,7 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import { WEB_BASE_PATH } from "@app/contract";
-import viteReact from "@vitejs/plugin-react";
+import solid from "@solidjs/vite-plugin";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { THEME, THEME_STORAGE_KEY } from "./src/libs/theme/theme.ts";
 
@@ -32,14 +32,14 @@ export default defineConfig(({ mode }) => {
 		plugins: [
 			tailwindcss(),
 			tanstackRouter({
-				target: "react",
+				target: "solid",
 				autoCodeSplitting: true,
 				routesDirectory: "./src/routes",
 				generatedRouteTree: "./src/routeTree.gen.ts",
 				routeFileIgnorePattern:
 					"^(_apis|_components|_data|_hooks|_constants|_stores|_utils)",
 			}),
-			viteReact(),
+			solid(),
 			themeScriptPlugin(),
 		],
 		server: {

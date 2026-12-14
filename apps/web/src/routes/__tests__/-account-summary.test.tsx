@@ -1,11 +1,11 @@
+import type { JSX } from "@solidjs/web";
 import { PERMISSION, ROLE } from "@app/permissions";
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
 import { sessionSet } from "#/libs/auth/session-store.ts";
 import { AccountSummary } from "#/routes/_authenticated/account/_components/account-summary.tsx";
 
 afterEach((): void => {
-	cleanup();
 	sessionSet(null);
 });
 
@@ -21,7 +21,7 @@ describe("AccountSummary", () => {
 			permissions: [PERMISSION.USER_READ],
 		});
 
-		render(<AccountSummary />);
+		render((): JSX.Element => <AccountSummary />);
 
 		expect(screen.getByText("Ada")).toBeInTheDocument();
 		expect(screen.getByText("ada@test.app")).toBeInTheDocument();
@@ -29,7 +29,7 @@ describe("AccountSummary", () => {
 	});
 
 	it("renders a fallback when nobody is signed in", (): void => {
-		render(<AccountSummary />);
+		render((): JSX.Element => <AccountSummary />);
 		expect(screen.getByText("Not signed in.")).toBeInTheDocument();
 	});
 });
