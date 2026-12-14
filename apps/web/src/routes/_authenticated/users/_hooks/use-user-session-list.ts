@@ -12,6 +12,7 @@ export type TUserSession = TClientOutputs["user"]["sessions"][number];
 export type TUserSessionList = {
 	sessions: Accessor<readonly TUserSession[]>;
 	isLoading: Accessor<boolean>;
+	isError: Accessor<boolean>;
 	isEmpty: Accessor<boolean>;
 	pending: Accessor<boolean>;
 	revokingId: Accessor<string | null>;
@@ -32,6 +33,7 @@ export const useUserSessionList = (
 	return {
 		sessions,
 		isLoading: (): boolean => query.isLoading,
+		isError: (): boolean => query.isError,
 		isEmpty: (): boolean => A.isEmpty(sessions()),
 		pending: (): boolean => revoke.isPending || revokeAll.isPending,
 		revokingId: (): string | null =>

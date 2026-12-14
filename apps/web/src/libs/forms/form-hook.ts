@@ -9,5 +9,6 @@ export const formSubmitHandler =
 	<TValues>(form: TSolidForm<TValues>): ((event: SubmitEvent) => void) =>
 	(event): void => {
 		event.preventDefault();
+		form.validateSync("blur");
 		void form.handleSubmit();
 	};

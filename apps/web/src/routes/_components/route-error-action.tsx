@@ -1,7 +1,7 @@
 import { Button } from "@app/components/ui/button";
 import { ERROR_MESSAGE } from "@app/messages";
 import type { JSX } from "@solidjs/web";
-import { Link, useRouter, useRouterState } from "@tanstack/solid-router";
+import { Link, useRouterState } from "@tanstack/solid-router";
 import type { Component } from "solid-js";
 import { match } from "ts-pattern";
 import { listPathOf } from "#/libs/navigation/list-path.ts";
@@ -9,19 +9,17 @@ import {
 	ROUTE_ERROR_KIND,
 	type TRouteErrorKind,
 } from "#/routes/_constants/route-error.ts";
+import { useRouteRetry } from "#/routes/_hooks/use-route-retry.ts";
 
 type TRouteErrorActionProps = {
 	kind: TRouteErrorKind;
 };
 
-const RetryButton: Component = (): JSX.Element => {
-	const router = useRouter();
-	const isRetrying = useRouterState({
-		select: (state): boolean => state.isLoading,
-	});
+const RetryButton: Component<TRouteErrorActionProps> = (props): JSX.Element => {
+	const { isRetrying, retry } = useRouteRetry(() => props.kind);
 
 	return (
-		<Button onClick={() => void router.invalidate()} pending={isRetrying()}>
+		<Button onClick={() => retry()} pending={isRetrying()}>
 			{isRetrying() ? ERROR_MESSAGE.RETRYING : ERROR_MESSAGE.RETRY}
 		</Button>
 	);
@@ -51,7 +49,7 @@ export const RouteErrorAction: Component<TRouteErrorActionProps> = (
 			))
 			.with(ROUTE_ERROR_KIND.RECORD_MISSING, () => <BackToListButton />)
 			.with(ROUTE_ERROR_KIND.UNREACHABLE, ROUTE_ERROR_KIND.UNEXPECTED, () => (
-				<RetryButton />
+				<RetryButton kind={props.kind} />
 			))
 			.exhaustive()}
 	</>

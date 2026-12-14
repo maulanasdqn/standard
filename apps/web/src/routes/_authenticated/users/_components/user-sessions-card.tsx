@@ -69,6 +69,11 @@ export const UserSessionsCard: Component<TUserSessionsCardProps> = (
 					<Match when={list.isLoading()}>
 						<Skeleton class="h-14 w-full" />
 					</Match>
+					<Match when={list.isError()}>
+						<p class="text-sm text-destructive">
+							{USER_MESSAGE.SESSIONS_LOAD_FAILED}
+						</p>
+					</Match>
 					<Match when={list.isEmpty()}>
 						<p class="text-sm text-muted-foreground">
 							{USER_MESSAGE.SESSIONS_EMPTY}

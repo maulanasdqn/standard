@@ -93,6 +93,7 @@ export const USER_MESSAGE = {
 	SESSIONS_TITLE: "Sessions",
 	SESSIONS_DESCRIPTION: "Devices where this user is signed in.",
 	SESSIONS_EMPTY: "This user is not signed in anywhere.",
+	SESSIONS_LOAD_FAILED: "Could not load the sessions of this user.",
 	SESSION_REVOKE: "Sign out",
 	SESSIONS_REVOKE_ALL: "Sign out everywhere",
 	SESSION_REVOKED: "Session signed out.",

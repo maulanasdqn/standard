@@ -19,6 +19,21 @@ test("signs in and lands on the dashboard", async ({ page }): Promise<void> => {
 	).toBeVisible();
 });
 
+test("signs in with the Enter key in the password field", async ({
+	page,
+}): Promise<void> => {
+	await page.goto(webPathOf("/login"));
+
+	await page
+		.getByLabel(AUTH_MESSAGE.FIELD_EMAIL)
+		.pressSequentially("admin@test.app");
+	const password = page.getByLabel(AUTH_MESSAGE.FIELD_PASSWORD);
+	await password.pressSequentially("Password123");
+	await password.press("Enter");
+
+	await expect(page).toHaveURL(/\/dashboard/);
+});
+
 test("returns to the page that asked for sign-in", async ({
 	page,
 }): Promise<void> => {
