@@ -5,6 +5,7 @@ Standard is a full-stack TypeScript monorepo. It has these parts:
 - moon + pnpm workspaces
 - `apps/api`: Hono + oRPC + Effect
 - `apps/web`: a TanStack Router SPA under `/app`
+- `apps/web-solid`: the SolidJS 2 version of `apps/web`. It is not complete, and no deployment uses it
 - `apps/landing`: a static Astro landing page at `/`
 - `packages/`: shared packages
 

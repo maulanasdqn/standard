@@ -79,6 +79,13 @@ Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/
 
 `@app/solid` has bindings for libraries that have no Solid 2 release. Each binding uses the framework-neutral core of the library and the upstream names. When a library gets a Solid 2 release, replace the binding with it.
 
+### Forms and server data
+
+- `@app/solid/form` gives accessors: read `field().state.value` and `isSubmitting()`. Pass `formSubmitHandler(form)` to the `<form>`
+- A text input reports each keystroke with `onInput`. The native `onChange` fires only when the input loses the focus
+- `query.data` waits for the data in the nearest `<Loading>`, and throws when the query failed. Read `query.isPending` and `query.isError` first when the screen shows these states itself
+- An `onSubmit` that navigates reads the search params before the first `await`. The route can change during the wait
+
 ### The component kit
 
 `@app/components-solid` is the Solid version of `@app/components`, with the same file names and the same look. It takes the name `@app/components` when the React kit is deleted. These points differ from the React kit:
