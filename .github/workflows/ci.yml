@@ -130,10 +130,14 @@ jobs:
       - run: moon run api-e2e:e2e
 
   web-e2e:
-    name: E2E Web
+    name: E2E Web (${{ matrix.package }})
     runs-on: ubuntu-latest
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ['@app/web', '@app/web-solid']
     services:
       postgres:
         image: postgres:17-alpine
@@ -189,6 +193,7 @@ jobs:
       STORAGE_BUCKET: standard
       STORAGE_ACCESS_KEY_ID: app
       STORAGE_SECRET_ACCESS_KEY: appsecret
+      WEB_E2E_PACKAGE: ${{ matrix.package }}
     steps:
       - uses: actions/checkout@v7
         with:

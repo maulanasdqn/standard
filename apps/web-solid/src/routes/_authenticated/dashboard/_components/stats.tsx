@@ -1,10 +1,13 @@
 import { DASHBOARD_MESSAGE } from "@app/messages";
-import { Shield, Users } from "@lucide/solid";
+import { Shield, StickyNote, Users } from "@lucide/solid";
 import { A } from "@mobily/ts-belt";
 import type { JSX } from "@solidjs/web";
 import type { Component } from "solid-js";
 import { StatCard } from "#/routes/_authenticated/dashboard/_components/stat-card.tsx";
-import { useDashboardUsers } from "#/routes/_authenticated/dashboard/_hooks/use-dashboard.ts";
+import {
+	useDashboardNotes,
+	useDashboardUsers,
+} from "#/routes/_authenticated/dashboard/_hooks/use-dashboard.ts";
 import { useRoleList } from "#/routes/_authenticated/roles/_hooks/use-roles.ts";
 
 export const UserStat: Component = (): JSX.Element => {
@@ -29,6 +32,19 @@ export const RoleStat: Component = (): JSX.Element => {
 			value={A.length(roles().items)}
 			icon={Shield}
 			to="/roles"
+		/>
+	);
+};
+
+export const NoteStat: Component = (): JSX.Element => {
+	const notes = useDashboardNotes();
+
+	return (
+		<StatCard
+			title={DASHBOARD_MESSAGE.TOTAL_NOTES}
+			value={notes().total}
+			icon={StickyNote}
+			to="/notes"
 		/>
 	);
 };

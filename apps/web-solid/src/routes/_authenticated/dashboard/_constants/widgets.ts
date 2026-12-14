@@ -3,11 +3,13 @@ import { PERMISSION, type TPermission } from "@app/permissions";
 import type { LinkProps } from "@tanstack/solid-router";
 import type { Component } from "solid-js";
 import {
+	NoteStat,
 	RoleStat,
 	UserStat,
 } from "#/routes/_authenticated/dashboard/_components/stats.tsx";
 
 export const DASHBOARD_STAT = {
+	NOTES: "notes",
 	USERS: "users",
 	ROLES: "roles",
 } as const;
@@ -29,6 +31,11 @@ export type TDashboardAction = {
 
 export const DASHBOARD_STATS: readonly TDashboardStat[] = [
 	{
+		id: DASHBOARD_STAT.NOTES,
+		permissions: [PERMISSION.NOTE_READ],
+		component: NoteStat,
+	},
+	{
 		id: DASHBOARD_STAT.USERS,
 		permissions: [PERMISSION.USER_READ],
 		component: UserStat,
@@ -41,6 +48,11 @@ export const DASHBOARD_STATS: readonly TDashboardStat[] = [
 ];
 
 export const DASHBOARD_ACTIONS: readonly TDashboardAction[] = [
+	{
+		to: "/notes/create",
+		label: DASHBOARD_MESSAGE.CREATE_NOTE,
+		permissions: [PERMISSION.NOTE_CREATE],
+	},
 	{
 		to: "/users/create",
 		label: DASHBOARD_MESSAGE.CREATE_USER,

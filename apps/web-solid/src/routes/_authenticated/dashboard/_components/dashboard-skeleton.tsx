@@ -13,6 +13,7 @@ export const DashboardSkeleton: Component = (): JSX.Element => (
 		<PageHeaderSkeleton />
 		<CardGridSkeleton count={DASHBOARD_STATS.length} />
 		<div class="grid gap-4 lg:grid-cols-3">
+			<CardSkeleton class="h-[240px] lg:col-span-2" />
 			<div class="flex flex-col gap-4">
 				<CardSkeleton class="h-36" />
 				<CardSkeleton class="h-24" />

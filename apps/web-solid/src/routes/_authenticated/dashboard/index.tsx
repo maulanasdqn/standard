@@ -3,6 +3,7 @@ import { DASHBOARD_MESSAGE } from "@app/messages";
 import type { JSX } from "@solidjs/web";
 import { createFileRoute } from "@tanstack/solid-router";
 import type { Component } from "solid-js";
+import { ActivitySection } from "#/routes/_authenticated/dashboard/_components/activity-section.tsx";
 import { DashboardSkeleton } from "#/routes/_authenticated/dashboard/_components/dashboard-skeleton.tsx";
 import { HealthCard } from "#/routes/_authenticated/dashboard/_components/health-card.tsx";
 import { QuickActions } from "#/routes/_authenticated/dashboard/_components/quick-actions.tsx";
@@ -21,6 +22,7 @@ const DashboardPage: Component = (): JSX.Element => {
 				<StatCards />
 			</StaggerItem>
 			<StaggerItem class="grid gap-4 lg:grid-cols-3">
+				<ActivitySection />
 				<Stagger class="flex flex-col gap-4">
 					<StaggerItem>
 						<HealthCard health={health()} />
