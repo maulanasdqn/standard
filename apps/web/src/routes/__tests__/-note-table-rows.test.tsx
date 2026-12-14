@@ -1,13 +1,8 @@
+import type { JSX } from "@solidjs/web";
 import { formatDateTime } from "@app/format";
 import { NOTE_SORT, SORT_DIRECTION, type TNote } from "@app/schemas";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-	render,
-	waitFor,
-	type RenderResult,
-	screen,
-} from "@testing-library/react";
-import type { ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
+import { render, screen } from "@solidjs/testing-library";
 import type { TSearchControl } from "#/libs/forms/use-search-form.ts";
 import type { TSearchBoxProps } from "#/routes/_authenticated/_components/search-box.tsx";
 import { describe, expect, it, vi } from "vitest";
@@ -20,24 +15,27 @@ vi.mock(
 	"#/routes/_authenticated/notes/_hooks/use-notes.ts",
 	async (importOriginal) => ({
 		...(await importOriginal<Record<string, unknown>>()),
-		useNoteSearch: (): TSearchControl => ({ value: "", onChange: vi.fn() }),
+		useNoteSearch: (): TSearchControl => ({
+			value: (): string => "",
+			onChange: vi.fn(),
+		}),
 	}),
 );
 
 vi.mock("#/routes/_authenticated/_components/search-box.tsx", () => ({
-	SearchBox: (props: TSearchBoxProps): ReactElement => (
+	SearchBox: (props: TSearchBoxProps): JSX.Element => (
 		<input aria-label={props.label} />
 	),
 }));
 
 vi.mock("#/routes/_authenticated/notes/_components/note-filters.tsx", () => ({
-	NoteFilters: (): ReactElement => <button type="button">Filters</button>,
+	NoteFilters: (): JSX.Element => <button type="button">Filters</button>,
 }));
 
 vi.mock(
 	"#/routes/_authenticated/notes/_components/note-actions-cell.tsx",
 	() => ({
-		NoteActionsCell: (): ReactElement => <span>{ACTIONS_LABEL}</span>,
+		NoteActionsCell: (): JSX.Element => <span>{ACTIONS_LABEL}</span>,
 	}),
 );
 
@@ -62,34 +60,38 @@ const notes: readonly TNote[] = [
 	},
 ];
 
-const renderWithClient = (ui: ReactElement): RenderResult => {
+const renderWithClient = (ui: () => JSX.Element): void => {
 	const queryClient = new QueryClient();
-	return render(
-		<QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+	render(
+		(): JSX.Element => (
+			<QueryClientProvider client={queryClient}>{ui()}</QueryClientProvider>
+		),
 	);
 };
 
-const renderRows = (): RenderResult =>
+const renderRows = (): void =>
 	renderWithClient(
-		<NoteTable
-			list={{ items: notes, total: notes.length, page: 1, pageSize: 20 }}
-			sortBy={NOTE_SORT.CREATED_AT}
-			sortDir={SORT_DIRECTION.DESC}
-			onChange={() => undefined}
-		/>,
+		(): JSX.Element => (
+			<NoteTable
+				list={{ items: notes, total: notes.length, page: 1, pageSize: 20 }}
+				sortBy={NOTE_SORT.CREATED_AT}
+				sortDir={SORT_DIRECTION.DESC}
+				onChange={() => undefined}
+			/>
+		),
 	);
 
 describe("NoteTable with rows", () => {
 	it("renders one row per note with its title and body", async (): Promise<void> => {
 		renderRows();
 
-		await waitFor((): void => {
+		await vi.waitFor((): void => {
 			expect(screen.getByRole("row", { name: /first note/i })).toBeVisible();
 		});
-		await waitFor((): void => {
+		await vi.waitFor((): void => {
 			expect(screen.getByText("The body of the first note")).toBeVisible();
 		});
-		await waitFor((): void => {
+		await vi.waitFor((): void => {
 			expect(screen.getByRole("row", { name: /second note/i })).toBeVisible();
 		});
 		expect(screen.queryByText("No notes yet.")).not.toBeInTheDocument();

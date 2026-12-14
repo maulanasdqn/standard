@@ -1,8 +1,8 @@
-import { toast } from "sonner";
+import { toast } from "solid-sonner";
 import { describe, expect, it, vi } from "vitest";
 import { toastError } from "#/libs/orpc/toast-error.ts";
 
-vi.mock("sonner", () => ({
+vi.mock("solid-sonner", () => ({
 	toast: { error: vi.fn() },
 }));
 

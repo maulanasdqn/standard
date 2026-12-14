@@ -1,5 +1,7 @@
-import { motion } from "motion/react";
-import type { FC, ReactElement, ReactNode } from "react";
+import { motion } from "@app/solid/motion";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
+import type { TClass } from "../lib/polymorphic.ts";
 import {
 	fadeUpVariants,
 	MOTION_STAGGER,
@@ -8,19 +10,19 @@ import {
 } from "./motion-tokens.ts";
 
 type TStaggerProps = {
-	children: ReactNode;
-	className?: string;
+	children: JSX.Element;
+	class?: TClass;
 	interval?: number;
 };
 
 type TStaggerItemProps = {
-	children: ReactNode;
-	className?: string;
+	children: JSX.Element;
+	class?: TClass;
 };
 
-export const Stagger: FC<TStaggerProps> = (props): ReactElement => (
+export const Stagger: Component<TStaggerProps> = (props): JSX.Element => (
 	<motion.div
-		className={props.className}
+		class={props.class}
 		variants={staggerVariants(props.interval ?? MOTION_STAGGER.BASE)}
 		initial={MOTION_VARIANT.HIDDEN}
 		animate={MOTION_VARIANT.VISIBLE}
@@ -29,8 +31,10 @@ export const Stagger: FC<TStaggerProps> = (props): ReactElement => (
 	</motion.div>
 );
 
-export const StaggerItem: FC<TStaggerItemProps> = (props): ReactElement => (
-	<motion.div className={props.className} variants={fadeUpVariants}>
+export const StaggerItem: Component<TStaggerItemProps> = (
+	props,
+): JSX.Element => (
+	<motion.div class={props.class} variants={fadeUpVariants}>
 		{props.children}
 	</motion.div>
 );

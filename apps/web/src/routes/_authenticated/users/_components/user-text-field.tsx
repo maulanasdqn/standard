@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Field } from "@app/components/ui/field";
 import { Input } from "@app/components/ui/input";
-import type { FC, ReactElement } from "react";
 
 type TUserTextFieldProps = {
 	id: string;
@@ -9,16 +10,16 @@ type TUserTextFieldProps = {
 	errors: readonly unknown[];
 	type?: "text" | "email" | "password";
 	placeholder?: string;
-	autoComplete?: string;
+	autocomplete?: string;
 	hint?: string;
 	disabled?: boolean;
 	onBlur: () => void;
 	onChange: (value: string) => void;
 };
 
-export const UserTextField: FC<TUserTextFieldProps> = (props): ReactElement => {
-	const { type = "text" } = props;
-
+export const UserTextField: Component<TUserTextFieldProps> = (
+	props,
+): JSX.Element => {
 	return (
 		<Field
 			id={props.id}
@@ -26,16 +27,16 @@ export const UserTextField: FC<TUserTextFieldProps> = (props): ReactElement => {
 			info={props.hint}
 			errors={props.errors}
 		>
-			{(control): ReactElement => (
+			{(control): JSX.Element => (
 				<Input
 					{...control}
-					type={type}
+					type={props.type ?? "text"}
 					value={props.value}
 					placeholder={props.placeholder}
-					autoComplete={props.autoComplete}
+					autocomplete={props.autocomplete}
 					disabled={props.disabled}
-					onBlur={props.onBlur}
-					onChange={(event) => props.onChange(event.target.value)}
+					onBlur={() => props.onBlur()}
+					onInput={(event) => props.onChange(event.currentTarget.value)}
 				/>
 			)}
 		</Field>

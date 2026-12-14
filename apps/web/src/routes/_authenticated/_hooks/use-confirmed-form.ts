@@ -1,48 +1,38 @@
-import { type RejectPromiseValidator, useForm } from "@tanstack/react-form";
-import type { FormEvent } from "react";
-import type {
-	TFormHook,
-	TFormValidator,
-	TValidatedForm,
-} from "#/libs/forms/form-hook.ts";
+import {
+	createForm,
+	type TFormOptions,
+	type TSolidForm,
+} from "@app/solid/form";
+import { formSubmitHandler, type TFormHook } from "#/libs/forms/form-hook.ts";
 import {
 	type TConfirmedAction,
 	useConfirmedAction,
 } from "#/routes/_authenticated/_hooks/use-confirmed-action.ts";
 
-export type TConfirmedForm<
-	TValues,
-	TSchema extends TFormValidator<TValues>,
-> = TFormHook<TValidatedForm<TValues, TSchema>> & {
+export type TConfirmedForm<TValues> = TFormHook<TValues> & {
 	confirm: TConfirmedAction<TValues>;
 };
 
-type TConfirmedFormOptions<TValues, TSchema extends TFormValidator<TValues>> = {
-	defaultValues: TValues;
-	schema: RejectPromiseValidator<TSchema>;
-	run: (value: TValues, form: TValidatedForm<TValues, TSchema>) => void;
+type TFormChecks<TValues> = NonNullable<TFormOptions<TValues>["validators"]>;
+
+type TConfirmedFormOptions<TValues> = {
+	readonly defaultValues: TValues;
+	schema: TFormChecks<TValues>["onChange"];
+	run: (value: TValues, form: TSolidForm<TValues>) => void;
 };
 
-export const useConfirmedForm = <
-	TValues,
-	TSchema extends TFormValidator<TValues>,
->(
-	options: TConfirmedFormOptions<TValues, TSchema>,
-): TConfirmedForm<TValues, TSchema> => {
-	const confirm = useConfirmedAction<TValues>((value) =>
+export const useConfirmedForm = <TValues>(
+	options: TConfirmedFormOptions<TValues>,
+): TConfirmedForm<TValues> => {
+	const confirm = useConfirmedAction<TValues>((value): void =>
 		options.run(value, form),
 	);
 
-	const form: TValidatedForm<TValues, TSchema> = useForm({
+	const form: TSolidForm<TValues> = createForm<TValues>(() => ({
 		defaultValues: options.defaultValues,
 		validators: { onChange: options.schema },
-		onSubmit: ({ value }) => confirm.request(value),
-	});
+		onSubmit: ({ value }): void => confirm.request(value),
+	}));
 
-	const onSubmit = (event: FormEvent): void => {
-		event.preventDefault();
-		void form.handleSubmit();
-	};
-
-	return { form, onSubmit, confirm };
+	return { form, onSubmit: formSubmitHandler(form), confirm };
 };

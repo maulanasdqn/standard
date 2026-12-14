@@ -1,9 +1,9 @@
 import { AUTH_MESSAGE } from "@app/messages";
 import { resetPasswordInputSchema } from "@app/schemas";
-import { useForm } from "@tanstack/react-form";
-import { useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
-import { toast } from "sonner";
+import { createForm } from "@app/solid/form";
+import { useNavigate } from "@tanstack/solid-router";
+import { toast } from "solid-sonner";
+import { type Accessor, createSignal } from "solid-js";
 import { match, P } from "ts-pattern";
 import type { z } from "zod";
 import {
@@ -11,28 +11,30 @@ import {
 	resetPasswordErrorMessage,
 } from "#/libs/auth/auth-error.ts";
 import { authClient } from "#/libs/auth/client.ts";
-import type { TFormHook, TSchemaForm } from "#/libs/forms/form-hook.ts";
+import { formSubmitHandler, type TFormHook } from "#/libs/forms/form-hook.ts";
 
 type TResetValues = z.input<typeof resetPasswordInputSchema>;
 
 const DEFAULT_VALUES: TResetValues = { password: "", confirmPassword: "" };
 
-export type TResetPasswordForm = TFormHook<
-	TSchemaForm<TResetValues, typeof resetPasswordInputSchema>
-> & {
-	serverError: string | null;
-	linkInvalid: boolean;
+export type TResetTarget = {
+	token: string;
+	invite: boolean;
+};
+
+export type TResetPasswordForm = TFormHook<TResetValues> & {
+	serverError: Accessor<string | null>;
+	linkInvalid: Accessor<boolean>;
 };
 
 export const useResetPasswordForm = (
-	token: string,
-	invite: boolean,
+	target: Accessor<TResetTarget>,
 ): TResetPasswordForm => {
 	const navigate = useNavigate();
-	const [serverError, setServerError] = useState<string | null>(null);
-	const [linkInvalid, setLinkInvalid] = useState(false);
+	const [serverError, setServerError] = createSignal<string | null>(null);
+	const [linkInvalid, setLinkInvalid] = createSignal(false);
 
-	const form = useForm({
+	const form = createForm<TResetValues>(() => ({
 		defaultValues: DEFAULT_VALUES,
 		validators: {
 			onBlur: resetPasswordInputSchema,
@@ -42,30 +44,27 @@ export const useResetPasswordForm = (
 			setServerError(null);
 			const { error } = await authClient.resetPassword({
 				newPassword: value.password,
-				token,
+				token: target().token,
 			});
 			await match(error)
 				.with(P.nullish, async (): Promise<void> => {
 					toast.success(
-						invite ? AUTH_MESSAGE.INVITE_SET_DONE : AUTH_MESSAGE.RESET_DONE,
+						target().invite
+							? AUTH_MESSAGE.INVITE_SET_DONE
+							: AUTH_MESSAGE.RESET_DONE,
 					);
 					await navigate({ to: "/login" });
 				})
 				.with(
 					{ code: AUTH_ERROR_CODE.INVALID_TOKEN },
-					async (): Promise<void> => setLinkInvalid(true),
+					async (): Promise<void> => void setLinkInvalid(true),
 				)
 				.otherwise(
 					async (found): Promise<void> =>
-						setServerError(resetPasswordErrorMessage(found)),
+						void setServerError(resetPasswordErrorMessage(found)),
 				);
 		},
-	});
+	}));
 
-	const onSubmit = (event: FormEvent): void => {
-		event.preventDefault();
-		void form.handleSubmit();
-	};
-
-	return { form, serverError, linkInvalid, onSubmit };
+	return { form, serverError, linkInvalid, onSubmit: formSubmitHandler(form) };
 };

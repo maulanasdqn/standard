@@ -1,14 +1,15 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { PageHeaderSkeleton } from "@app/components/skeleton/page-header-skeleton";
-import type { FC, ReactElement, ReactNode } from "react";
 import { RouteSkeleton } from "#/routes/_components/route-skeleton.tsx";
 
 type TFormPageSkeletonProps = {
-	children: ReactNode;
+	children: JSX.Element;
 };
 
-export const FormPageSkeleton: FC<TFormPageSkeletonProps> = (
+export const FormPageSkeleton: Component<TFormPageSkeletonProps> = (
 	props,
-): ReactElement => (
+): JSX.Element => (
 	<RouteSkeleton>
 		<PageHeaderSkeleton breadcrumb action />
 		{props.children}

@@ -4,8 +4,7 @@ Standard is a full-stack TypeScript monorepo. It has these parts:
 
 - moon + pnpm workspaces
 - `apps/api`: Hono + oRPC + Effect
-- `apps/web`: a TanStack Router SPA under `/app`
-- `apps/web-solid`: the SolidJS 2 version of `apps/web`. It has the same screens, but no deployment uses it
+- `apps/web`: a SolidJS 2 SPA with TanStack Router under `/app`
 - `apps/landing`: a static Astro landing page at `/`
 - `packages/`: shared packages
 
@@ -46,7 +45,7 @@ Each project has one moon tag. `constraints.tagRelationships` in `.moon/workspac
 | Tag | Projects | Can depend on |
 |---|---|---|
 | `infra` | cache, queue, logger, metrics, tracing, migrations, mail, storage, format, grpc, version, solid | `infra` only |
-| `identity` | permissions, activity, messages, schemas, components, components-solid | `identity` and `infra` |
+| `identity` | permissions, activity, messages, schemas, components | `identity` and `infra` |
 | `app` | All directories under `apps/` | `app`, `identity` and `infra` |
 
 If a package must have user-facing text, keep that text in the source of the package. Do not import `@app/messages`. That import adds the identity vocabulary to the infrastructure layer.

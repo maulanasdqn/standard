@@ -1,10 +1,11 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Button } from "@app/components/ui/button";
 import {
 	Select,
 	SelectContent,
-	SelectItem,
 	SelectTrigger,
-	SelectValue,
+	type TSelectOption,
 } from "@app/components/ui/select";
 import { TABLE_MESSAGE } from "@app/messages";
 import { A } from "@mobily/ts-belt";
@@ -13,8 +14,7 @@ import {
 	ChevronRight,
 	ChevronsLeft,
 	ChevronsRight,
-} from "lucide-react";
-import type { FC, ReactElement } from "react";
+} from "@lucide/solid";
 import { PAGE_SIZES } from "#/libs/table/page-sizes.ts";
 
 type TDataTablePaginationProps = {
@@ -28,41 +28,39 @@ type TDataTablePaginationProps = {
 	onPageSizeChange: (size: number) => void;
 };
 
+const PAGE_SIZE_OPTIONS: readonly TSelectOption[] = A.map(
+	PAGE_SIZES,
+	(size) => ({ value: String(size), label: String(size) }),
+);
+
 const rangeLabel = (props: TDataTablePaginationProps): string => {
 	const from = Math.min(props.pageIndex * props.pageSize + 1, props.rowCount);
 	const to = Math.min((props.pageIndex + 1) * props.pageSize, props.rowCount);
 	return `${from}-${to} ${TABLE_MESSAGE.OF} ${props.rowCount}`;
 };
 
-export const DataTablePagination: FC<TDataTablePaginationProps> = (
+export const DataTablePagination: Component<TDataTablePaginationProps> = (
 	props,
-): ReactElement => (
-	<div className="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
-		<div className="flex items-center gap-2">
+): JSX.Element => (
+	<div class="flex flex-wrap items-center justify-between gap-4 text-sm text-muted-foreground">
+		<div class="flex items-center gap-2">
 			<span>{TABLE_MESSAGE.ROWS_PER_PAGE}</span>
 			<Select
+				options={PAGE_SIZE_OPTIONS}
 				value={String(props.pageSize)}
-				onValueChange={(value) => props.onPageSizeChange(Number(value))}
+				onChange={(value) => props.onPageSizeChange(Number(value))}
 			>
-				<SelectTrigger size="sm" className="w-20">
-					<SelectValue />
-				</SelectTrigger>
-				<SelectContent>
-					{A.map(PAGE_SIZES, (size) => (
-						<SelectItem key={size} value={String(size)}>
-							{size}
-						</SelectItem>
-					))}
-				</SelectContent>
+				<SelectTrigger size="sm" class="w-20" />
+				<SelectContent />
 			</Select>
 		</div>
-		<div className="flex items-center gap-4">
+		<div class="flex items-center gap-4">
 			<span>{rangeLabel(props)}</span>
 			<span>
 				{TABLE_MESSAGE.PAGE} {props.pageIndex + 1} {TABLE_MESSAGE.OF}{" "}
 				{Math.max(props.pageCount, 1)}
 			</span>
-			<div className="flex items-center gap-1">
+			<div class="flex items-center gap-1">
 				<Button
 					variant="outline"
 					size="icon-sm"

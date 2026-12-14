@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/solid-router";
 import { match, P } from "ts-pattern";
 import { EServerUnreachable } from "#/libs/auth/server-unreachable.ts";
 import { SESSION_REACH } from "#/libs/auth/session-reach.ts";

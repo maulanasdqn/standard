@@ -1,13 +1,14 @@
-import { motion } from "motion/react";
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
+import { motion } from "@app/solid/motion";
 
 type TEmptyStateProps = {
 	message: string;
 };
 
-export const EmptyState: FC<TEmptyStateProps> = (props): ReactElement => (
+export const EmptyState: Component<TEmptyStateProps> = (props): JSX.Element => (
 	<motion.output
-		className="block text-sm text-muted-foreground"
+		class="block text-sm text-muted-foreground"
 		initial={{ opacity: 0, y: 4 }}
 		animate={{ opacity: 1, y: 0 }}
 	>

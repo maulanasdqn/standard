@@ -1,162 +1,155 @@
-import type * as React from "react";
-import type { FC, ReactElement } from "react";
-import { Slot } from "radix-ui";
+import { Polymorphic } from "@kobalte/core/polymorphic";
+import type { ComponentProps, JSX, ValidComponent } from "@solidjs/web";
+import { type Component, omit } from "solid-js";
+import type { TPolymorphicProps } from "../lib/polymorphic.ts";
 import { cn } from "../lib/utils.ts";
-import { Input } from "./input";
-import { Separator } from "./separator";
+import { Input } from "./input.tsx";
+import { Separator } from "./separator.tsx";
 
-type TSidebarGroupLabelProps = React.ComponentProps<"div"> & {
-	asChild?: boolean;
-};
-
-type TSidebarGroupActionProps = React.ComponentProps<"button"> & {
-	asChild?: boolean;
-};
-
-export const SidebarInput: FC<React.ComponentProps<typeof Input>> = (
+export const SidebarInput: Component<ComponentProps<typeof Input>> = (
 	props,
-): ReactElement => {
-	const { className, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<Input
 			data-slot="sidebar-input"
 			data-sidebar="input"
-			className={cn("h-8 w-full bg-background shadow-none", className)}
+			class={cn("h-8 w-full bg-background shadow-none", props.class)}
 			{...rest}
 		/>
 	);
 };
 
-export const SidebarHeader: FC<React.ComponentProps<"div">> = (
+export const SidebarHeader: Component<ComponentProps<"div">> = (
 	props,
-): ReactElement => {
-	const { className, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="sidebar-header"
 			data-sidebar="header"
-			className={cn("flex flex-col gap-2 p-2", className)}
+			class={cn("flex flex-col gap-2 p-2", props.class)}
 			{...rest}
 		/>
 	);
 };
 
-export const SidebarFooter: FC<React.ComponentProps<"div">> = (
+export const SidebarFooter: Component<ComponentProps<"div">> = (
 	props,
-): ReactElement => {
-	const { className, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="sidebar-footer"
 			data-sidebar="footer"
-			className={cn("flex flex-col gap-2 p-2", className)}
+			class={cn("flex flex-col gap-2 p-2", props.class)}
 			{...rest}
 		/>
 	);
 };
 
-export const SidebarSeparator: FC<React.ComponentProps<typeof Separator>> = (
+export const SidebarSeparator: Component<ComponentProps<typeof Separator>> = (
 	props,
-): ReactElement => {
-	const { className, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<Separator
 			data-slot="sidebar-separator"
 			data-sidebar="separator"
-			className={cn("mx-2 w-auto bg-sidebar-border", className)}
+			class={cn("mx-2 w-auto bg-sidebar-border", props.class)}
 			{...rest}
 		/>
 	);
 };
 
-export const SidebarContent: FC<React.ComponentProps<"div">> = (
+export const SidebarContent: Component<ComponentProps<"div">> = (
 	props,
-): ReactElement => {
-	const { className, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="sidebar-content"
 			data-sidebar="content"
-			className={cn(
+			class={cn(
 				"flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
-				className,
+				props.class,
 			)}
 			{...rest}
 		/>
 	);
 };
 
-export const SidebarGroup: FC<React.ComponentProps<"div">> = (
+export const SidebarGroup: Component<ComponentProps<"div">> = (
 	props,
-): ReactElement => {
-	const { className, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="sidebar-group"
 			data-sidebar="group"
-			className={cn("relative flex w-full min-w-0 flex-col p-2", className)}
+			class={cn("relative flex w-full min-w-0 flex-col p-2", props.class)}
 			{...rest}
 		/>
 	);
 };
 
-export const SidebarGroupLabel: FC<TSidebarGroupLabelProps> = (
-	props,
-): ReactElement => {
-	const { className, asChild = false, ...rest } = props;
-	const Comp = asChild ? Slot.Root : "div";
+export const SidebarGroupLabel = <TElement extends ValidComponent = "div">(
+	props: TPolymorphicProps<TElement>,
+): JSX.Element => {
+	const rest = omit(props, "as", "class");
 
 	return (
-		<Comp
+		<Polymorphic
+			as={props.as ?? "div"}
 			data-slot="sidebar-group-label"
 			data-sidebar="group-label"
-			className={cn(
+			class={cn(
 				"flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
 				"group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0",
-				className,
+				props.class,
 			)}
 			{...rest}
 		/>
 	);
 };
 
-export const SidebarGroupAction: FC<TSidebarGroupActionProps> = (
-	props,
-): ReactElement => {
-	const { className, asChild = false, ...rest } = props;
-	const Comp = asChild ? Slot.Root : "button";
+export const SidebarGroupAction = <TElement extends ValidComponent = "button">(
+	props: TPolymorphicProps<TElement>,
+): JSX.Element => {
+	const rest = omit(props, "as", "class");
 
 	return (
-		<Comp
+		<Polymorphic
+			as={props.as ?? "button"}
 			data-slot="sidebar-group-action"
 			data-sidebar="group-action"
-			className={cn(
+			class={cn(
 				"absolute top-3.5 right-3 flex aspect-square w-5 items-center justify-center rounded-md p-0 text-sidebar-foreground ring-sidebar-ring outline-hidden transition-transform hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0",
 				"after:absolute after:-inset-2 md:after:hidden",
 				"group-data-[collapsible=icon]:hidden",
-				className,
+				props.class,
 			)}
 			{...rest}
 		/>
 	);
 };
 
-export const SidebarGroupContent: FC<React.ComponentProps<"div">> = (
+export const SidebarGroupContent: Component<ComponentProps<"div">> = (
 	props,
-): ReactElement => {
-	const { className, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="sidebar-group-content"
 			data-sidebar="group-content"
-			className={cn("w-full text-sm", className)}
+			class={cn("w-full text-sm", props.class)}
 			{...rest}
 		/>
 	);

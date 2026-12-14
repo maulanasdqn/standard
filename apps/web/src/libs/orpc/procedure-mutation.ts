@@ -6,8 +6,9 @@ import {
 	type UseMutationResult,
 	useMutation,
 	useQueryClient,
-} from "@tanstack/react-query";
-import { toast } from "sonner";
+} from "@tanstack/solid-query";
+import { getOwner, isDisposed } from "solid-js";
+import { toast } from "solid-sonner";
 import { toastError } from "#/libs/orpc/toast-error.ts";
 
 type TClientContext = Record<never, never>;
@@ -15,6 +16,14 @@ type TClientContext = Record<never, never>;
 export type TMutationEffect = {
 	message: string;
 	invalidates: readonly QueryKey[];
+	onDone?: () => void;
+};
+
+const whileMounted = (run: (() => void) | undefined): (() => void) => {
+	const owner = getOwner();
+
+	return (): void =>
+		owner !== null && isDisposed(owner) ? undefined : run?.();
 };
 
 export const invalidateKeys = async (
@@ -31,13 +40,15 @@ export const useProcedureMutation = <TInput, TOutput, TError extends Error>(
 	effect: TMutationEffect,
 ): UseMutationResult<TOutput, TError, TInput> => {
 	const queryClient = useQueryClient();
+	const onDone = whileMounted(effect.onDone);
 
-	return useMutation(
+	return useMutation(() =>
 		procedure.mutationOptions({
 			mutationKey: procedure.mutationKey(),
-			onSuccess: (): Promise<void> => {
+			onSuccess: async (): Promise<void> => {
 				toast.success(effect.message);
-				return invalidateKeys(queryClient, effect.invalidates);
+				await invalidateKeys(queryClient, effect.invalidates);
+				onDone();
 			},
 			onError: toastError,
 		}),

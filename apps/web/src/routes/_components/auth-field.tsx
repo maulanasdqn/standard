@@ -1,27 +1,25 @@
 import { Field } from "@app/components/ui/field";
 import { Input } from "@app/components/ui/input";
-import type {
-	FC,
-	HTMLInputTypeAttribute,
-	ReactElement,
-	ReactNode,
-} from "react";
+import type { ComponentProps, JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
+
+type TInputProps = ComponentProps<"input">;
 
 type TAuthFieldProps = {
 	id: string;
 	label: string;
-	type: HTMLInputTypeAttribute;
+	type: TInputProps["type"];
 	placeholder: string;
 	value: string;
 	errorMap: Partial<Record<string, unknown>>;
-	autoComplete?: string;
+	autocomplete?: TInputProps["autocomplete"];
 	hint?: string;
-	labelAside?: ReactNode;
+	labelAside?: JSX.Element;
 	onBlur: () => void;
 	onChange: (value: string) => void;
 };
 
-export const AuthField: FC<TAuthFieldProps> = (props): ReactElement => (
+export const AuthField: Component<TAuthFieldProps> = (props): JSX.Element => (
 	<Field
 		id={props.id}
 		label={props.label}
@@ -29,15 +27,15 @@ export const AuthField: FC<TAuthFieldProps> = (props): ReactElement => (
 		info={props.hint}
 		errorMap={props.errorMap}
 	>
-		{(control): ReactElement => (
+		{(control): JSX.Element => (
 			<Input
 				{...control}
 				type={props.type}
-				autoComplete={props.autoComplete}
+				autocomplete={props.autocomplete}
 				placeholder={props.placeholder}
 				value={props.value}
-				onBlur={props.onBlur}
-				onChange={(event) => props.onChange(event.target.value)}
+				onBlur={() => props.onBlur()}
+				onInput={(event) => props.onChange(event.currentTarget.value)}
 			/>
 		)}
 	</Field>

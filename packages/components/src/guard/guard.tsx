@@ -1,5 +1,6 @@
 import type { TPermission } from "@app/permissions";
-import type { FC, ReactElement, ReactNode } from "react";
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { match } from "ts-pattern";
 import { usePermissions } from "./use-permissions.ts";
 
@@ -13,30 +14,22 @@ export type TGuardMode = (typeof GUARD_MODE)[keyof typeof GUARD_MODE];
 type TGuardProps = {
 	permissions: readonly TPermission[];
 	mode?: TGuardMode;
-	fallback?: ReactNode;
-	children: ReactNode;
+	fallback?: JSX.Element;
+	children: JSX.Element;
 };
 
-export const Guard: FC<TGuardProps> = (props): ReactElement => {
-	const {
-		permissions,
-		mode = GUARD_MODE.ALL,
-		fallback = null,
-		children,
-	} = props;
+export const Guard: Component<TGuardProps> = (props): JSX.Element => {
+	const granted = usePermissions();
 
-	const { canAll, canAny } = usePermissions();
-
-	const allowed = match(mode)
-		.with(GUARD_MODE.ALL, () => canAll(permissions))
-		.with(GUARD_MODE.ANY, () => canAny(permissions))
-		.exhaustive();
+	const allowed = (): boolean =>
+		match(props.mode ?? GUARD_MODE.ALL)
+			.with(GUARD_MODE.ALL, () => granted.canAll(props.permissions))
+			.with(GUARD_MODE.ANY, () => granted.canAny(props.permissions))
+			.exhaustive();
 
 	return (
-		<>
-			{match(allowed)
-				.with(true, () => children)
-				.otherwise(() => fallback)}
-		</>
+		<Show when={allowed()} fallback={props.fallback}>
+			{props.children}
+		</Show>
 	);
 };

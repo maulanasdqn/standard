@@ -1,5 +1,5 @@
 import type { TNote, TNoteList } from "@app/schemas";
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/solid-query";
 import { describe, expect, it } from "vitest";
 import { orpc } from "#/libs/orpc/client.ts";
 import { invalidateNotes } from "#/routes/_authenticated/notes/_hooks/use-notes.ts";

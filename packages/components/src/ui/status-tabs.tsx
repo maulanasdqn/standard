@@ -1,5 +1,7 @@
 import { A, O } from "@mobily/ts-belt";
-import type { ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import { For, Show } from "solid-js";
+import type { TClass } from "../lib/polymorphic.ts";
 import { Badge } from "./badge.tsx";
 import { Tabs, TabsList, TabsTrigger } from "./tabs.tsx";
 
@@ -14,41 +16,42 @@ type TStatusTabsProps<TValue extends string> = {
 	value: TValue;
 	onChange: (value: TValue) => void;
 	label?: string;
-	className?: string;
+	class?: TClass;
 };
 
 export const StatusTabs = <TValue extends string>(
 	props: TStatusTabsProps<TValue>,
-): ReactElement => (
+): JSX.Element => (
 	<Tabs
 		value={props.value}
-		onValueChange={(next): void =>
+		onChange={(next): void =>
 			O.match(
 				A.find(props.tabs, (tab) => tab.value === next),
 				(tab): void => props.onChange(tab.value),
 				(): void => undefined,
 			)
 		}
-		className={props.className}
+		class={props.class}
 	>
 		<TabsList aria-label={props.label}>
-			{A.map(props.tabs, (tab) => (
-				<TabsTrigger
-					key={tab.value}
-					value={tab.value}
-					className="data-[state=active]:bg-background data-[state=active]:shadow-sm"
-				>
-					{tab.label}{" "}
-					{tab.count !== undefined && (
-						<Badge
-							variant={tab.value === props.value ? "default" : "outline"}
-							className="min-w-5 justify-center px-1.5 tabular-nums"
-						>
-							{tab.count}
-						</Badge>
-					)}
-				</TabsTrigger>
-			))}
+			<For each={props.tabs} keyed={(tab): TValue => tab.value}>
+				{(tab): JSX.Element => (
+					<TabsTrigger
+						value={tab().value}
+						class="data-selected:bg-background data-selected:shadow-sm"
+					>
+						{tab().label}{" "}
+						<Show when={tab().count !== undefined}>
+							<Badge
+								variant={tab().value === props.value ? "default" : "outline"}
+								class="min-w-5 justify-center px-1.5 tabular-nums"
+							>
+								{tab().count}
+							</Badge>
+						</Show>
+					</TabsTrigger>
+				)}
+			</For>
 		</TabsList>
 	</Tabs>
 );

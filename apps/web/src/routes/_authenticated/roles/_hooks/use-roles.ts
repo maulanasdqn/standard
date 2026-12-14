@@ -1,13 +1,13 @@
 import { ROLE_MESSAGE } from "@app/messages";
-import {
-	type UseMutationResult,
-	type UseSuspenseQueryOptions,
-	type UseSuspenseQueryResult,
-	useSuspenseQuery,
-} from "@tanstack/react-query";
+import type { UseMutationResult } from "@tanstack/solid-query";
+import type { Accessor } from "solid-js";
 import { orpc } from "#/libs/orpc/client.ts";
 import { useProcedureMutation } from "#/libs/orpc/procedure-mutation.ts";
-import { suspenseQueryOptionsFor } from "#/libs/orpc/procedure-query.ts";
+import {
+	procedureQueryOptions,
+	type TProcedureQueryOptions,
+	useLoadedData,
+} from "#/libs/orpc/procedure-query.ts";
 import type {
 	TClientErrors,
 	TClientInputs,
@@ -20,27 +20,25 @@ type TRoleErr = TClientErrors["role"];
 
 const roleKeys = (): readonly (readonly unknown[])[] => [orpc.role.key()];
 
-export const roleListOptions = (): UseSuspenseQueryOptions<
+export const roleListOptions = (): TProcedureQueryOptions<
 	TRoleOut["list"],
 	TRoleErr["list"]
-> => suspenseQueryOptionsFor(orpc.role.list, undefined);
+> => procedureQueryOptions(orpc.role.list, undefined);
 
 export const roleGetOptions = (
 	key: string,
-): UseSuspenseQueryOptions<TRoleOut["get"], TRoleErr["get"]> =>
-	suspenseQueryOptionsFor(orpc.role.get, { key });
+): TProcedureQueryOptions<TRoleOut["get"], TRoleErr["get"]> =>
+	procedureQueryOptions(orpc.role.get, { key });
 
-export const useRoleList = (): UseSuspenseQueryResult<
-	TRoleOut["list"],
-	TRoleErr["list"]
-> => useSuspenseQuery(roleListOptions());
+export const useRoleList = (): Accessor<TRoleOut["list"]> =>
+	useLoadedData(roleListOptions);
 
-export const useRoleGet = (
-	key: string,
-): UseSuspenseQueryResult<TRoleOut["get"], TRoleErr["get"]> =>
-	useSuspenseQuery(roleGetOptions(key));
+export const useRoleGet = (key: Accessor<string>): Accessor<TRoleOut["get"]> =>
+	useLoadedData(() => roleGetOptions(key()));
 
-export const useRoleCreate = (): UseMutationResult<
+export const useRoleCreate = (
+	onDone: () => void,
+): UseMutationResult<
 	TRoleOut["create"],
 	TRoleErr["create"],
 	TRoleIn["create"]
@@ -48,9 +46,12 @@ export const useRoleCreate = (): UseMutationResult<
 	useProcedureMutation(orpc.role.create, {
 		message: ROLE_MESSAGE.CREATED,
 		invalidates: roleKeys(),
+		onDone,
 	});
 
-export const useRoleUpdate = (): UseMutationResult<
+export const useRoleUpdate = (
+	onDone: () => void,
+): UseMutationResult<
 	TRoleOut["update"],
 	TRoleErr["update"],
 	TRoleIn["update"]
@@ -58,6 +59,7 @@ export const useRoleUpdate = (): UseMutationResult<
 	useProcedureMutation(orpc.role.update, {
 		message: ROLE_MESSAGE.UPDATED,
 		invalidates: roleKeys(),
+		onDone,
 	});
 
 export const useRoleDelete = (): UseMutationResult<

@@ -1,43 +1,37 @@
-import { Info } from "lucide-react";
-import type { FC, ReactElement, ReactNode } from "react";
+import { Info } from "@lucide/solid";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { useTapOpen } from "../hooks/use-tap-open.ts";
 import { UI_MESSAGE } from "../lib/messages.ts";
+import type { TClass } from "../lib/polymorphic.ts";
 import { cn } from "../lib/utils.ts";
-import {
-	Tooltip,
-	TooltipContent,
-	TooltipProvider,
-	TooltipTrigger,
-} from "./tooltip.tsx";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip.tsx";
 
 type TInfoTooltipProps = {
-	content: ReactNode;
+	content: JSX.Element;
 	label?: string;
-	className?: string;
+	class?: TClass;
 };
 
-export const InfoTooltip: FC<TInfoTooltipProps> = (props): ReactElement => {
-	const { label = UI_MESSAGE.MORE_INFO } = props;
+export const InfoTooltip: Component<TInfoTooltipProps> = (
+	props,
+): JSX.Element => {
 	const tap = useTapOpen();
 
 	return (
-		<TooltipProvider>
-			<Tooltip open={tap.open} onOpenChange={tap.onOpenChange}>
-				<TooltipTrigger asChild>
-					<button
-						type="button"
-						aria-label={label}
-						onClick={tap.onClick}
-						className={cn(
-							"inline-flex size-4 cursor-help items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
-							props.className,
-						)}
-					>
-						<Info className="size-3.5" aria-hidden />
-					</button>
-				</TooltipTrigger>
-				<TooltipContent className="max-w-xs">{props.content}</TooltipContent>
-			</Tooltip>
-		</TooltipProvider>
+		<Tooltip open={tap.open()} onOpenChange={tap.onOpenChange}>
+			<TooltipTrigger
+				type="button"
+				aria-label={props.label ?? UI_MESSAGE.MORE_INFO}
+				onClick={tap.onClick}
+				class={cn(
+					"inline-flex size-4 cursor-help items-center justify-center rounded-full text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50",
+					props.class,
+				)}
+			>
+				<Info class="size-3.5" aria-hidden="true" />
+			</TooltipTrigger>
+			<TooltipContent class="max-w-xs">{props.content}</TooltipContent>
+		</Tooltip>
 	);
 };

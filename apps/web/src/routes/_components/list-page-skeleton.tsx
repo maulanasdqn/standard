@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { PageHeaderSkeleton } from "@app/components/skeleton/page-header-skeleton";
 import { TableSkeleton } from "@app/components/skeleton/table-skeleton";
-import type { FC, ReactElement } from "react";
 import { RouteSkeleton } from "#/routes/_components/route-skeleton.tsx";
 
 type TListPageSkeletonProps = {
@@ -11,9 +12,9 @@ type TListPageSkeletonProps = {
 	columns?: number;
 };
 
-export const ListPageSkeleton: FC<TListPageSkeletonProps> = (
+export const ListPageSkeleton: Component<TListPageSkeletonProps> = (
 	props,
-): ReactElement => (
+): JSX.Element => (
 	<RouteSkeleton>
 		<PageHeaderSkeleton action={props.action} description={props.description} />
 		<TableSkeleton

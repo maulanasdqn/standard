@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import { fireEvent, render, screen } from "@solidjs/testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { rowOpenProps } from "#/libs/table/row-open.ts";
 
@@ -7,7 +7,7 @@ type TRowProps = {
 	open: () => void;
 };
 
-const Row = (props: TRowProps): ReactElement => (
+const Row = (props: TRowProps): JSX.Element => (
 	<table>
 		<tbody>
 			<tr data-testid="row" {...rowOpenProps(props.open)}>
@@ -23,7 +23,7 @@ const Row = (props: TRowProps): ReactElement => (
 describe("rowOpenProps", () => {
 	it("opens the row when a plain cell is clicked", (): void => {
 		const open = vi.fn();
-		render(<Row open={open} />);
+		render((): JSX.Element => <Row open={open} />);
 
 		fireEvent.click(screen.getByText("Ada"));
 
@@ -32,7 +32,7 @@ describe("rowOpenProps", () => {
 
 	it("leaves a click on a control inside the row alone", (): void => {
 		const open = vi.fn();
-		render(<Row open={open} />);
+		render((): JSX.Element => <Row open={open} />);
 
 		fireEvent.click(screen.getByRole("button", { name: "Menu" }));
 
@@ -41,7 +41,7 @@ describe("rowOpenProps", () => {
 
 	it("opens the row from the keyboard with Enter", (): void => {
 		const open = vi.fn();
-		render(<Row open={open} />);
+		render((): JSX.Element => <Row open={open} />);
 
 		fireEvent.keyDown(screen.getByTestId("row"), { key: "Enter" });
 

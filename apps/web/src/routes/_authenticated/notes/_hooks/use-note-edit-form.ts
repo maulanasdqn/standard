@@ -1,6 +1,7 @@
 import { type TNote, noteUpdateInputSchema } from "@app/schemas";
 import { D } from "@mobily/ts-belt";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import type { z } from "zod";
 import {
 	type TConfirmedForm,
@@ -14,31 +15,24 @@ const noteEditFormSchema = noteUpdateInputSchema
 
 type TNoteEditFormValues = z.input<typeof noteEditFormSchema>;
 
-type TNoteEditForm = TConfirmedForm<
-	TNoteEditFormValues,
-	typeof noteEditFormSchema
-> & {
-	isPending: boolean;
+type TNoteEditForm = TConfirmedForm<TNoteEditFormValues> & {
+	isPending: Accessor<boolean>;
 };
 
-export const useNoteEditForm = (note: TNote): TNoteEditForm => {
+export const useNoteEditForm = (note: Accessor<TNote>): TNoteEditForm => {
 	const navigate = useNavigate();
-	const noteUpdate = useNoteUpdate();
+	const noteUpdate = useNoteUpdate(() => void navigate({ to: "/notes" }));
 
-	const defaultValues: TNoteEditFormValues = {
-		title: note.title,
-		body: note.body,
-	};
-
-	const confirmed = useConfirmedForm({
-		defaultValues,
+	const confirmed = useConfirmedForm<TNoteEditFormValues>({
+		get defaultValues(): TNoteEditFormValues {
+			return { title: note().title, body: note().body };
+		},
 		schema: noteEditFormSchema,
 		run: (value): void =>
-			noteUpdate.mutate(
-				D.merge(value, { id: note.id, version: note.version }),
-				{ onSuccess: () => void navigate({ to: "/notes" }) },
+			void noteUpdate.mutate(
+				D.merge(value, { id: note().id, version: note().version }),
 			),
 	});
 
-	return { ...confirmed, isPending: noteUpdate.isPending };
+	return { ...confirmed, isPending: (): boolean => noteUpdate.isPending };
 };

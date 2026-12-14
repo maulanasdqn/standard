@@ -1,14 +1,13 @@
+import type { JSX } from "@solidjs/web";
+import type { ParentProps } from "solid-js";
 import { ACTIVITY_ACTION, ACTIVITY_RESOURCE_TYPE } from "@app/activity";
 import { ACTIVITY_ACTION_LABEL, ACTIVITY_ENTITY_LABEL } from "@app/messages";
-import { cleanup, render, screen } from "@testing-library/react";
-import type { PropsWithChildren, ReactElement } from "react";
+import { cleanup, render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RecentActivity } from "#/routes/_authenticated/dashboard/_components/recent-activity.tsx";
 
-vi.mock("@tanstack/react-router", () => ({
-	Link: (props: PropsWithChildren): ReactElement => (
-		<span>{props.children}</span>
-	),
+vi.mock("@tanstack/solid-router", () => ({
+	Link: (props: ParentProps): JSX.Element => <span>{props.children}</span>,
 }));
 
 const ENTRY = {
@@ -26,7 +25,7 @@ describe("RecentActivity", () => {
 	afterEach(cleanup);
 
 	it("names the action once, in words rather than as a key", (): void => {
-		render(<RecentActivity entries={[ENTRY]} />);
+		render((): JSX.Element => <RecentActivity entries={[ENTRY]} />);
 
 		expect(
 			screen.getAllByText(ACTIVITY_ACTION_LABEL[ACTIVITY_ACTION.NOTE_CREATE]),
@@ -35,7 +34,7 @@ describe("RecentActivity", () => {
 	});
 
 	it("names the entity in words", (): void => {
-		render(<RecentActivity entries={[ENTRY]} />);
+		render((): JSX.Element => <RecentActivity entries={[ENTRY]} />);
 
 		expect(
 			screen.getByText(ACTIVITY_ENTITY_LABEL[ACTIVITY_RESOURCE_TYPE.NOTE]),

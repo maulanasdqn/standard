@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { formatDateTime } from "@app/format";
 import { USER_MESSAGE } from "@app/messages";
 import {
@@ -7,8 +8,7 @@ import {
 	type TUserList,
 	type TUserSort,
 } from "@app/schemas";
-import { createColumnHelper, type ReactTable } from "@tanstack/react-table";
-import { type ReactElement, useMemo } from "react";
+import { createColumnHelper, type Table } from "@app/solid/table";
 import type { TTableFeatures } from "#/libs/table/features.ts";
 import type { TListChange } from "#/libs/table/list-patch.ts";
 import { useServerTable } from "#/routes/_authenticated/_hooks/use-server-table.ts";
@@ -38,74 +38,77 @@ export type TUserTableInput = {
 	onChange: TListChange<TUserSort>;
 };
 
-export type TUserTable = {
-	table: ReactTable<TTableFeatures, TUser>;
-};
-
-export const useUserTable = (input: TUserTableInput): TUserTable => {
-	const { roleOptions } = input;
+export const useUserTable = (
+	input: TUserTableInput,
+): Table<TTableFeatures, TUser> => {
 	const isSelf = useIsSelf();
 
-	const columns = useMemo(
-		() =>
-			helper.columns([
-				helper.accessor("name", {
-					header: USER_MESSAGE.COLUMN_NAME,
-					meta: { className: "font-medium" },
-				}),
-				helper.accessor("email", {
-					header: USER_MESSAGE.COLUMN_EMAIL,
-					meta: { className: "text-muted-foreground" },
-				}),
-				helper.accessor("role", {
-					header: USER_MESSAGE.COLUMN_ROLE,
-					cell: (context): ReactElement => (
-						<UserRoleCell
-							user={context.row.original}
-							roleOptions={roleOptions}
-						/>
-					),
-				}),
-				helper.display({
-					id: "status",
-					header: USER_MESSAGE.COLUMN_STATUS,
-					cell: (context): ReactElement => (
-						<UserStatusBadge status={userStatusOf(context.row.original)} />
-					),
-				}),
-				helper.accessor("createdAt", {
-					header: USER_MESSAGE.COLUMN_CREATED,
-					meta: { className: "text-muted-foreground" },
-					cell: (context): string => formatDateTime(context.getValue()),
-				}),
-				helper.display({
-					id: "actions",
-					header: USER_MESSAGE.COLUMN_ACTIONS,
-					enableHiding: false,
-					meta: { className: "text-right" },
-					cell: (context): ReactElement => (
-						<UserActionsCell
-							user={context.row.original}
-							isSelf={isSelf(context.row.original.id)}
-						/>
-					),
-				}),
-			]),
-		[roleOptions, isSelf],
-	);
+	const columns = helper.columns([
+		helper.accessor("name", {
+			header: USER_MESSAGE.COLUMN_NAME,
+			meta: { class: "font-medium" },
+		}),
+		helper.accessor("email", {
+			header: USER_MESSAGE.COLUMN_EMAIL,
+			meta: { class: "text-muted-foreground" },
+		}),
+		helper.accessor("role", {
+			header: USER_MESSAGE.COLUMN_ROLE,
+			cell: (context): JSX.Element => (
+				<UserRoleCell
+					user={context.row.original}
+					roleOptions={input.roleOptions}
+				/>
+			),
+		}),
+		helper.display({
+			id: "status",
+			header: USER_MESSAGE.COLUMN_STATUS,
+			cell: (context): JSX.Element => (
+				<UserStatusBadge status={userStatusOf(context.row.original)} />
+			),
+		}),
+		helper.accessor("createdAt", {
+			header: USER_MESSAGE.COLUMN_CREATED,
+			meta: { class: "text-muted-foreground" },
+			cell: (context): string => formatDateTime(context.getValue()),
+		}),
+		helper.display({
+			id: "actions",
+			header: USER_MESSAGE.COLUMN_ACTIONS,
+			enableHiding: false,
+			meta: { class: "text-right" },
+			cell: (context): JSX.Element => (
+				<UserActionsCell
+					user={context.row.original}
+					isSelf={isSelf(context.row.original.id)}
+				/>
+			),
+		}),
+	]);
 
-	const table = useServerTable({
+	return useServerTable<TUser, TUserSort>({
 		columns,
-		data: input.list.items,
+		get data(): readonly TUser[] {
+			return input.list.items;
+		},
 		getRowId,
-		total: input.list.total,
-		page: input.list.page,
-		pageSize: input.list.pageSize,
-		sortBy: input.sortBy,
-		sortDir: input.sortDir,
+		get total(): number {
+			return input.list.total;
+		},
+		get page(): number {
+			return input.list.page;
+		},
+		get pageSize(): number {
+			return input.list.pageSize;
+		},
+		get sortBy(): TUserSort {
+			return input.sortBy;
+		},
+		get sortDir(): TSortDirection {
+			return input.sortDir;
+		},
 		sortKeys: SORT_KEYS,
-		onChange: input.onChange,
+		onChange: (patch): void => input.onChange(patch),
 	});
-
-	return { table };
 };

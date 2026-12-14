@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { ACTIVITY_MESSAGE } from "@app/messages";
-import type { FC, ReactElement } from "react";
 import { DataTable } from "#/routes/_authenticated/_components/data-table.tsx";
 import { ActivityFilters } from "#/routes/_authenticated/activity/_components/activity-filters.tsx";
 import {
@@ -7,7 +8,9 @@ import {
 	useActivityTable,
 } from "#/routes/_authenticated/activity/_hooks/use-activity-table.tsx";
 
-export const ActivityTable: FC<TActivityTableInput> = (props): ReactElement => {
+export const ActivityTable: Component<TActivityTableInput> = (
+	props,
+): JSX.Element => {
 	const table = useActivityTable(props);
 
 	return (

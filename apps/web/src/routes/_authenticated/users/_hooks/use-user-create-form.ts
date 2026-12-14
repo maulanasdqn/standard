@@ -1,6 +1,7 @@
 import { ROLE } from "@app/permissions";
 import { userCreateInputSchema } from "@app/schemas";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import type { z } from "zod";
 import {
 	type TConfirmedForm,
@@ -17,25 +18,19 @@ const DEFAULT_VALUES: TUserCreateFormValues = {
 	role: ROLE.VIEWER,
 };
 
-type TUserCreateForm = TConfirmedForm<
-	TUserCreateFormValues,
-	typeof userCreateInputSchema
-> & {
-	isPending: boolean;
+type TUserCreateForm = TConfirmedForm<TUserCreateFormValues> & {
+	isPending: Accessor<boolean>;
 };
 
 export const useUserCreateForm = (): TUserCreateForm => {
 	const navigate = useNavigate();
-	const userCreate = useUserCreate();
+	const userCreate = useUserCreate(() => void navigate({ to: "/users" }));
 
-	const confirmed = useConfirmedForm({
+	const confirmed = useConfirmedForm<TUserCreateFormValues>({
 		defaultValues: DEFAULT_VALUES,
 		schema: userCreateInputSchema,
-		run: (value): void =>
-			userCreate.mutate(value, {
-				onSuccess: () => void navigate({ to: "/users" }),
-			}),
+		run: (value): void => void userCreate.mutate(value),
 	});
 
-	return { ...confirmed, isPending: userCreate.isPending };
+	return { ...confirmed, isPending: (): boolean => userCreate.isPending };
 };

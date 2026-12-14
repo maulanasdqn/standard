@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { USER_MESSAGE } from "@app/messages";
-import type { FC, ReactElement } from "react";
 import { DateRangeFields } from "#/routes/_authenticated/_components/date-range-fields.tsx";
 import { FilterPanel } from "#/routes/_authenticated/_components/filter-panel.tsx";
 import { FilterSelect } from "#/routes/_authenticated/_components/filter-select.tsx";
@@ -18,13 +19,13 @@ const FIELD_ID = {
 	CREATED: "user-filter-created",
 } as const;
 
-export const UserFilters: FC = (): ReactElement => {
+export const UserFilters: Component = (): JSX.Element => {
 	const filters = useUserFilters();
 
 	return (
 		<FilterPanel
-			activeCount={filters.activeCount}
-			open={filters.open}
+			activeCount={filters.activeCount()}
+			open={filters.open()}
 			onOpenChange={filters.onOpenChange}
 			onApply={filters.onApply}
 			onReset={filters.onReset}
@@ -33,14 +34,14 @@ export const UserFilters: FC = (): ReactElement => {
 			<FilterSelect
 				id={FIELD_ID.ROLE}
 				label={USER_MESSAGE.FILTER_ROLE}
-				value={filters.draft.role}
-				options={filters.roleOptions}
+				value={filters.draft().role}
+				options={filters.roleOptions()}
 				onChange={(role) => filters.onDraftChange({ role })}
 			/>
 			<FilterSelect
 				id={FIELD_ID.STATUS}
 				label={USER_MESSAGE.FILTER_STATUS}
-				value={filters.draft.status}
+				value={filters.draft().status}
 				options={USER_STATUS_OPTIONS}
 				onChange={(value) =>
 					filters.onDraftChange({ status: userStatusFilterOf(value) })
@@ -49,7 +50,7 @@ export const UserFilters: FC = (): ReactElement => {
 			<FilterSelect
 				id={FIELD_ID.TWO_FACTOR}
 				label={USER_MESSAGE.FILTER_TWO_FACTOR}
-				value={filters.draft.twoFactor}
+				value={filters.draft().twoFactor}
 				options={USER_TWO_FACTOR_OPTIONS}
 				onChange={(value) =>
 					filters.onDraftChange({ twoFactor: userTwoFactorFilterOf(value) })
@@ -58,7 +59,7 @@ export const UserFilters: FC = (): ReactElement => {
 			<DateRangeFields
 				idPrefix={FIELD_ID.CREATED}
 				label={USER_MESSAGE.FILTER_CREATED}
-				range={filters.draft}
+				range={filters.draft()}
 				onChange={filters.onDraftChange}
 			/>
 		</FilterPanel>

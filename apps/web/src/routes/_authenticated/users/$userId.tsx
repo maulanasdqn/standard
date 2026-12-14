@@ -1,10 +1,11 @@
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { Guard } from "@app/components/guard/guard";
 import { checkRoutePermissions } from "#/libs/auth/route-guard.ts";
 import { formatDateTime } from "@app/format";
 import { USER_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
-import { createFileRoute } from "@tanstack/react-router";
-import type { FC, ReactElement } from "react";
+import { createFileRoute } from "@tanstack/solid-router";
 import { FormPage } from "#/routes/_authenticated/_components/form-page.tsx";
 import { roleListOptions } from "#/routes/_authenticated/roles/_hooks/use-roles.ts";
 import { UserEditForm } from "#/routes/_authenticated/users/_components/user-edit-form.tsx";
@@ -21,8 +22,8 @@ import {
 import { FormPageSkeleton } from "#/routes/_components/form-page-skeleton.tsx";
 import { FormSkeleton } from "@app/components/skeleton/form-skeleton";
 
-const UserEditPage: FC = (): ReactElement => {
-	const { data } = useUserGet();
+const UserEditPage: Component = (): JSX.Element => {
+	const user = useUserGet();
 	const roleOptions = useRoleOptions();
 	const isSelf = useIsSelf();
 
@@ -33,36 +34,36 @@ const UserEditPage: FC = (): ReactElement => {
 			title={USER_MESSAGE.EDIT_USER}
 			description={USER_MESSAGE.EDIT_DESCRIPTION}
 			meta={
-				<dl className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
-					<div className="flex gap-1">
+				<dl class="flex flex-wrap gap-x-6 gap-y-1 text-xs text-muted-foreground">
+					<div class="flex gap-1">
 						<dt>{USER_MESSAGE.COLUMN_EMAIL}</dt>
-						<dd>{data.email}</dd>
+						<dd>{user().email}</dd>
 					</div>
-					<div className="flex gap-1">
+					<div class="flex gap-1">
 						<dt>{USER_MESSAGE.COLUMN_CREATED}</dt>
-						<dd>{formatDateTime(data.createdAt)}</dd>
+						<dd>{formatDateTime(user().createdAt)}</dd>
 					</div>
 				</dl>
 			}
 		>
-			<div className="flex flex-col gap-6">
+			<div class="flex flex-col gap-6">
 				<Guard permissions={[PERMISSION.USER_UPDATE]}>
-					<UserEditForm user={data} roleOptions={roleOptions} />
+					<UserEditForm user={user()} roleOptions={roleOptions()} />
 				</Guard>
-				{!isSelf(data.id) && (
+				<Show when={!isSelf(user().id)}>
 					<Guard permissions={[PERMISSION.USER_UPDATE]}>
-						<UserPasswordResetForm user={data} />
-						<UserAccessCard user={data} />
-						<UserTwoFactorCard user={data} />
-						<UserSessionsCard userId={data.id} />
+						<UserPasswordResetForm user={user()} />
+						<UserAccessCard user={user()} />
+						<UserTwoFactorCard user={user()} />
+						<UserSessionsCard userId={user().id} />
 					</Guard>
-				)}
+				</Show>
 			</div>
 		</FormPage>
 	);
 };
 
-const UserEditPending: FC = (): ReactElement => (
+const UserEditPending: Component = (): JSX.Element => (
 	<FormPageSkeleton>
 		<FormSkeleton fields={4} twoColumn />
 		<FormSkeleton fields={2} twoColumn />

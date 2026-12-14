@@ -1,7 +1,9 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Stagger, StaggerItem } from "@app/components/motion/stagger";
 import { FieldError } from "@app/components/ui/field-error";
 import { AUTH_MESSAGE } from "@app/messages";
-import type { FC, ReactElement } from "react";
+import { serverIssues } from "#/libs/forms/server-issue.ts";
 import { AuthField } from "#/routes/_components/auth-field.tsx";
 import { AuthFooterLink } from "#/routes/_components/auth-footer-link.tsx";
 import { AuthHeading } from "#/routes/_components/auth-heading.tsx";
@@ -12,94 +14,96 @@ type TRegisterFormProps = {
 	register: TRegisterForm;
 };
 
-export const RegisterForm: FC<TRegisterFormProps> = (props): ReactElement => {
+export const RegisterForm: Component<TRegisterFormProps> = (
+	props,
+): JSX.Element => {
 	const { form, serverError, onSubmit } = props.register;
 
 	return (
-		<form onSubmit={onSubmit} noValidate>
-			<Stagger className="flex flex-col gap-6">
+		<form onSubmit={onSubmit} novalidate>
+			<Stagger class="flex flex-col gap-6">
 				<StaggerItem>
 					<AuthHeading
 						title={AUTH_MESSAGE.REGISTER_TITLE}
 						description={AUTH_MESSAGE.REGISTER_DESCRIPTION}
 					/>
 				</StaggerItem>
-				<div className="grid gap-5">
+				<div class="grid gap-5">
 					<StaggerItem>
 						<form.Field name="name">
-							{(field) => (
+							{(field): JSX.Element => (
 								<AuthField
-									id={field.name}
+									id={field().name}
 									label={AUTH_MESSAGE.FIELD_NAME}
 									type="text"
-									autoComplete="name"
+									autocomplete="name"
 									placeholder={AUTH_MESSAGE.NAME_PLACEHOLDER}
-									value={field.state.value}
-									errorMap={field.state.meta.errorMap}
-									onBlur={field.handleBlur}
-									onChange={field.handleChange}
+									value={field().state.value}
+									errorMap={field().state.meta.errorMap}
+									onBlur={() => field().handleBlur()}
+									onChange={(next) => field().handleChange(next)}
 								/>
 							)}
 						</form.Field>
 					</StaggerItem>
 					<StaggerItem>
 						<form.Field name="email">
-							{(field) => (
+							{(field): JSX.Element => (
 								<AuthField
-									id={field.name}
+									id={field().name}
 									label={AUTH_MESSAGE.FIELD_EMAIL}
 									type="email"
-									autoComplete="email"
+									autocomplete="email"
 									placeholder={AUTH_MESSAGE.EMAIL_PLACEHOLDER}
-									value={field.state.value}
-									errorMap={field.state.meta.errorMap}
-									onBlur={field.handleBlur}
-									onChange={field.handleChange}
+									value={field().state.value}
+									errorMap={field().state.meta.errorMap}
+									onBlur={() => field().handleBlur()}
+									onChange={(next) => field().handleChange(next)}
 								/>
 							)}
 						</form.Field>
 					</StaggerItem>
 					<StaggerItem>
 						<form.Field name="password">
-							{(field) => (
+							{(field): JSX.Element => (
 								<AuthField
-									id={field.name}
+									id={field().name}
 									label={AUTH_MESSAGE.FIELD_PASSWORD}
 									type="password"
-									autoComplete="new-password"
+									autocomplete="new-password"
 									placeholder={AUTH_MESSAGE.PASSWORD_PLACEHOLDER}
 									hint={AUTH_MESSAGE.PASSWORD_RULE_HINT}
-									value={field.state.value}
-									errorMap={field.state.meta.errorMap}
-									onBlur={field.handleBlur}
-									onChange={field.handleChange}
+									value={field().state.value}
+									errorMap={field().state.meta.errorMap}
+									onBlur={() => field().handleBlur()}
+									onChange={(next) => field().handleChange(next)}
 								/>
 							)}
 						</form.Field>
 					</StaggerItem>
 					<StaggerItem>
 						<form.Field name="confirmPassword">
-							{(field) => (
+							{(field): JSX.Element => (
 								<AuthField
-									id={field.name}
+									id={field().name}
 									label={AUTH_MESSAGE.FIELD_PASSWORD_CONFIRM}
 									type="password"
-									autoComplete="new-password"
+									autocomplete="new-password"
 									placeholder={AUTH_MESSAGE.CONFIRM_PASSWORD_PLACEHOLDER}
-									value={field.state.value}
-									errorMap={field.state.meta.errorMap}
-									onBlur={field.handleBlur}
-									onChange={field.handleChange}
+									value={field().state.value}
+									errorMap={field().state.meta.errorMap}
+									onBlur={() => field().handleBlur()}
+									onChange={(next) => field().handleChange(next)}
 								/>
 							)}
 						</form.Field>
 					</StaggerItem>
-					<FieldError errors={serverError ? [{ message: serverError }] : []} />
+					<FieldError errors={serverIssues(serverError())} />
 					<StaggerItem>
 						<form.Subscribe selector={(state) => state.isSubmitting}>
-							{(isSubmitting) => (
+							{(isSubmitting): JSX.Element => (
 								<AuthSubmit
-									pending={isSubmitting}
+									pending={isSubmitting()}
 									label={AUTH_MESSAGE.REGISTER_ACTION}
 									pendingLabel={AUTH_MESSAGE.REGISTERING}
 								/>

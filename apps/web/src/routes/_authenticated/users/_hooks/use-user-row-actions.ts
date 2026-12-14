@@ -2,8 +2,9 @@ import { usePermissions } from "@app/components/guard/use-permissions";
 import { APP_MESSAGE, USER_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
 import type { TUser } from "@app/schemas";
-import { useNavigate } from "@tanstack/react-router";
-import { Pencil, Trash2, UserCheck, UserX } from "lucide-react";
+import { useNavigate } from "@tanstack/solid-router";
+import { Pencil, Trash2, UserCheck, UserX } from "@lucide/solid";
+import type { Accessor } from "solid-js";
 import {
 	ROW_ACTION,
 	type TRowAction,
@@ -24,49 +25,54 @@ const USER_OPEN_PERMISSIONS = [
 ];
 
 export type TUserRowActions = {
-	actions: readonly TRowAction[];
+	actions: Accessor<readonly TRowAction[]>;
 	confirm: TConfirmedAction<void>;
 	accessConfirm: TConfirmedAction<void>;
-	deactivated: boolean;
+	deactivated: Accessor<boolean>;
 };
 
 export const useUserRowActions = (
-	user: TUser,
-	isSelf: boolean,
+	user: Accessor<TUser>,
+	isSelf: Accessor<boolean>,
 ): TUserRowActions => {
 	const navigate = useNavigate();
 	const userDelete = useUserDelete();
-	const confirm = useRowDeleteConfirm(() => userDelete.mutate({ id: user.id }));
+	const confirm = useRowDeleteConfirm(
+		() => void userDelete.mutate({ id: user().id }),
+	);
 	const userDeactivate = useUserDeactivate();
 	const userReactivate = useUserReactivate();
-	const deactivated = user.deactivatedAt !== null;
+	const deactivated = (): boolean => user().deactivatedAt !== null;
 	const accessConfirm = useConfirmedAction<void>((): void =>
-		deactivated
-			? userReactivate.mutate({ id: user.id })
-			: userDeactivate.mutate({ id: user.id }),
+		deactivated()
+			? void userReactivate.mutate({ id: user().id })
+			: void userDeactivate.mutate({ id: user().id }),
 	);
 
 	return {
 		confirm,
 		accessConfirm,
 		deactivated,
-		actions: [
+		actions: (): readonly TRowAction[] => [
 			{
 				id: ROW_ACTION.EDIT,
 				label: USER_MESSAGE.ACTION_EDIT,
 				icon: Pencil,
 				permissions: USER_OPEN_PERMISSIONS,
 				onSelect: (): void =>
-					void navigate({ to: "/users/$userId", params: { userId: user.id } }),
+					void navigate({
+						to: "/users/$userId",
+						params: { userId: user().id },
+					}),
 			},
 			{
-				id: deactivated ? ROW_ACTION.REACTIVATE : ROW_ACTION.DEACTIVATE,
-				label: deactivated
+				id: deactivated() ? ROW_ACTION.REACTIVATE : ROW_ACTION.DEACTIVATE,
+				label: deactivated()
 					? USER_MESSAGE.ACTION_REACTIVATE
 					: USER_MESSAGE.ACTION_DEACTIVATE,
-				icon: deactivated ? UserCheck : UserX,
+				icon: deactivated() ? UserCheck : UserX,
 				permissions: [PERMISSION.USER_UPDATE],
-				available: !isSelf,
+				available: !isSelf(),
 				pending: userDeactivate.isPending || userReactivate.isPending,
 				onSelect: (): void => accessConfirm.request(),
 			},
@@ -76,7 +82,7 @@ export const useUserRowActions = (
 				icon: Trash2,
 				permissions: [PERMISSION.USER_DELETE],
 				destructive: true,
-				disabled: isSelf,
+				disabled: isSelf(),
 				pending: userDelete.isPending,
 				onSelect: (): void => confirm.request(),
 			},
@@ -84,12 +90,15 @@ export const useUserRowActions = (
 	};
 };
 
-export const useUserRowOpen = (): ((user: TUser) => void) | undefined => {
+export const useUserRowOpen = (): Accessor<
+	((user: TUser) => void) | undefined
+> => {
 	const navigate = useNavigate();
 	const { canAll } = usePermissions();
 
-	return canAll(USER_OPEN_PERMISSIONS)
-		? (user: TUser): void =>
-				void navigate({ to: "/users/$userId", params: { userId: user.id } })
-		: undefined;
+	const open = (user: TUser): void =>
+		void navigate({ to: "/users/$userId", params: { userId: user.id } });
+
+	return (): ((user: TUser) => void) | undefined =>
+		canAll(USER_OPEN_PERMISSIONS) ? open : undefined;
 };

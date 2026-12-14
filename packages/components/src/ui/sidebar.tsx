@@ -18,9 +18,9 @@ export {
 export {
 	SidebarMenu,
 	SidebarMenuAction,
-	SidebarMenuButton,
 	SidebarMenuItem,
 } from "./sidebar-menu.tsx";
+export { SidebarMenuButton } from "./sidebar-menu-button.tsx";
 export {
 	SidebarMenuBadge,
 	SidebarMenuSkeleton,

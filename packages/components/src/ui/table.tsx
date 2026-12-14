@@ -1,69 +1,66 @@
-import type {
-	FC,
-	HTMLAttributes,
-	ReactElement,
-	TdHTMLAttributes,
-	ThHTMLAttributes,
-} from "react";
+import type { ComponentProps, JSX } from "@solidjs/web";
+import { type Component, omit } from "solid-js";
 import { cn } from "../lib/utils.ts";
 
-type TTableProps = HTMLAttributes<HTMLTableElement>;
-type TTableSectionProps = HTMLAttributes<HTMLTableSectionElement>;
-type TTableRowProps = HTMLAttributes<HTMLTableRowElement>;
-type TTableHeadProps = ThHTMLAttributes<HTMLTableCellElement>;
-type TTableCellProps = TdHTMLAttributes<HTMLTableCellElement>;
+type TTableProps = ComponentProps<"table">;
+type TTableSectionProps = ComponentProps<"tbody">;
+type TTableRowProps = ComponentProps<"tr">;
+type TTableHeadProps = ComponentProps<"th">;
+type TTableCellProps = ComponentProps<"td">;
 
-export const Table: FC<TTableProps> = (props): ReactElement => {
-	const { className, ...rest } = props;
+export const Table: Component<TTableProps> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
-		<div className="w-full overflow-x-auto rounded-xl border border-border">
-			<table className={cn("w-full text-sm", className)} {...rest} />
+		<div class="w-full overflow-x-auto rounded-xl border border-border">
+			<table class={cn("w-full text-sm", props.class)} {...rest} />
 		</div>
 	);
 };
 
-export const TableHeader: FC<TTableSectionProps> = (props): ReactElement => {
-	const { className, ...rest } = props;
+export const TableHeader: Component<TTableSectionProps> = (
+	props,
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<thead
-			className={cn("border-b border-border bg-muted", className)}
+			class={cn("border-b border-border bg-muted", props.class)}
 			{...rest}
 		/>
 	);
 };
 
-export const TableBody: FC<TTableSectionProps> = (props): ReactElement => {
-	const { className, ...rest } = props;
+export const TableBody: Component<TTableSectionProps> = (
+	props,
+): JSX.Element => {
+	const rest = omit(props, "class");
 
-	return (
-		<tbody className={cn("divide-y divide-border", className)} {...rest} />
-	);
+	return <tbody class={cn("divide-y divide-border", props.class)} {...rest} />;
 };
 
-export const TableRow: FC<TTableRowProps> = (props): ReactElement => {
-	const { className, ...rest } = props;
+export const TableRow: Component<TTableRowProps> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
-	return <tr className={cn("hover:bg-muted/50", className)} {...rest} />;
+	return <tr class={cn("hover:bg-muted/50", props.class)} {...rest} />;
 };
 
-export const TableHead: FC<TTableHeadProps> = (props): ReactElement => {
-	const { className, ...rest } = props;
+export const TableHead: Component<TTableHeadProps> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<th
-			className={cn(
+			class={cn(
 				"px-4 py-2 text-left font-medium text-muted-foreground",
-				className,
+				props.class,
 			)}
 			{...rest}
 		/>
 	);
 };
 
-export const TableCell: FC<TTableCellProps> = (props): ReactElement => {
-	const { className, ...rest } = props;
+export const TableCell: Component<TTableCellProps> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
-	return <td className={cn("px-4 py-3 align-middle", className)} {...rest} />;
+	return <td class={cn("px-4 py-3 align-middle", props.class)} {...rest} />;
 };

@@ -1,61 +1,53 @@
-import { FieldApi } from "@tanstack/react-form";
-import { act, renderHook } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderHook } from "@solidjs/testing-library";
+import { createSignal, flush } from "solid-js";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { SEARCH_DEBOUNCE_MS } from "#/libs/forms/search-debounce.ts";
-import { useSearchForm } from "#/libs/forms/use-search-form.ts";
+import type { TFormHook } from "#/libs/forms/form-hook.ts";
+import {
+	type TSearchControl,
+	type TSearchValues,
+	useSearchForm,
+} from "#/libs/forms/use-search-form.ts";
 
 const schema = z.object({ search: z.string().optional() });
 
 const QUERY = "hello";
 
+const renderSearch = (control: TSearchControl): TFormHook<TSearchValues> => {
+	const { result } = renderHook(() => useSearchForm(schema, control));
+	flush();
+	return result;
+};
+
 describe("useSearchForm", () => {
-	beforeEach((): void => {
-		vi.useFakeTimers();
-	});
-
-	afterEach((): void => {
-		vi.useRealTimers();
-	});
-
 	it("starts from the search already in the URL", (): void => {
-		const { result } = renderHook(() =>
-			useSearchForm(schema, { value: QUERY, onChange: (): void => undefined }),
-		);
+		const { form } = renderSearch({
+			value: (): string => QUERY,
+			onChange: (): void => undefined,
+		});
 
-		expect(result.current.form.state.values.search).toBe(QUERY);
+		expect(form.state.values.search).toBe(QUERY);
 	});
 
-	it("reports a typed search after the debounce, not on the keystroke itself", (): void => {
-		const onChange = vi.fn();
-		const { result } = renderHook(() =>
-			useSearchForm(schema, { value: "", onChange }),
-		);
-
-		const field = new FieldApi({ form: result.current.form, name: "search" });
-		field.mount();
-
-		act((): void => {
-			field.handleChange(QUERY);
+	it("follows the URL until somebody types", (): void => {
+		const [value, setValue] = createSignal(QUERY);
+		const { form } = renderSearch({
+			value,
+			onChange: (): void => undefined,
 		});
-		expect(onChange).not.toHaveBeenCalled();
 
-		act((): void => {
-			vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
-		});
-		expect(onChange).toHaveBeenCalledWith(QUERY);
+		setValue("");
+		flush();
+
+		expect(form.state.values.search).toBe("");
 	});
 
 	it("reports an empty string, not undefined, when the search is cleared", async (): Promise<void> => {
 		const onChange = vi.fn();
-		const { result } = renderHook(() =>
-			useSearchForm(schema, { value: QUERY, onChange }),
-		);
+		const { form } = renderSearch({ value: (): string => QUERY, onChange });
 
-		await act(async (): Promise<void> => {
-			result.current.form.setFieldValue("search", undefined);
-			await result.current.form.handleSubmit();
-		});
+		form.setFieldValue("search", undefined);
+		await form.handleSubmit();
 
 		expect(onChange).toHaveBeenLastCalledWith("");
 	});

@@ -11,7 +11,8 @@ import { Label } from "@app/components/ui/label";
 import { PERMISSION_LABEL } from "@app/messages";
 import type { TPermission } from "@app/permissions";
 import { A } from "@mobily/ts-belt";
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import { type Component, For } from "solid-js";
 import { PERMISSION_GROUPS } from "#/routes/_authenticated/roles/_constants/permission-groups.ts";
 import { permissionsToggle } from "#/routes/_authenticated/roles/_utils/permissions-toggle.ts";
 
@@ -21,52 +22,49 @@ type TPermissionChecklistProps = {
 	disabled?: boolean;
 };
 
-export const PermissionChecklist: FC<TPermissionChecklistProps> = (
-	props,
-): ReactElement => {
-	const { value, onChange, disabled = false } = props;
+const checkboxId = (permission: TPermission): string =>
+	`permission-${permission}`;
 
-	return (
-		<Stagger
-			className="grid gap-4 sm:grid-cols-2"
-			interval={MOTION_STAGGER.TIGHT}
-		>
-			{A.map(PERMISSION_GROUPS, (group) => (
-				<StaggerItem key={group.resource}>
-					<Card className="h-full gap-3 py-4 shadow-none transition-colors hover:border-primary/30">
-						<CardHeader className="px-4">
-							<CardTitle className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+export const PermissionChecklist: Component<TPermissionChecklistProps> = (
+	props,
+): JSX.Element => (
+	<Stagger class="grid gap-4 sm:grid-cols-2" interval={MOTION_STAGGER.TIGHT}>
+		<For each={PERMISSION_GROUPS}>
+			{(group): JSX.Element => (
+				<StaggerItem>
+					<Card class="h-full gap-3 py-4 shadow-none transition-colors hover:border-primary/30">
+						<CardHeader class="px-4">
+							<CardTitle class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
 								{group.resource}
 							</CardTitle>
 						</CardHeader>
-						<CardContent className="flex flex-col gap-2 px-4">
-							{A.map(group.permissions, (permission) => (
-								<div
-									key={permission}
-									className="flex items-center gap-2 text-sm"
-								>
-									<Checkbox
-										id={`permission-${permission}`}
-										checked={A.includes(value, permission)}
-										disabled={disabled}
-										onCheckedChange={(checked) =>
-											onChange(
-												permissionsToggle(value, permission, checked === true),
-											)
-										}
-									/>
-									<Label htmlFor={`permission-${permission}`}>
-										{PERMISSION_LABEL[permission]}
-									</Label>
-									<code className="ml-auto text-xs text-muted-foreground">
-										{permission}
-									</code>
-								</div>
-							))}
+						<CardContent class="flex flex-col gap-2 px-4">
+							<For each={group.permissions}>
+								{(permission): JSX.Element => (
+									<div class="flex items-center gap-2 text-sm">
+										<Checkbox
+											id={checkboxId(permission)}
+											checked={A.includes(props.value, permission)}
+											disabled={props.disabled}
+											onChange={(checked) =>
+												props.onChange(
+													permissionsToggle(props.value, permission, checked),
+												)
+											}
+										/>
+										<Label for={checkboxId(permission)}>
+											{PERMISSION_LABEL[permission]}
+										</Label>
+										<code class="ml-auto text-xs text-muted-foreground">
+											{permission}
+										</code>
+									</div>
+								)}
+							</For>
 						</CardContent>
 					</Card>
 				</StaggerItem>
-			))}
-		</Stagger>
-	);
-};
+			)}
+		</For>
+	</Stagger>
+);

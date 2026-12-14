@@ -1,7 +1,8 @@
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { Badge } from "@app/components/ui/badge";
 import { Button } from "@app/components/ui/button";
 import { AUTH_MESSAGE } from "@app/messages";
-import type { FC, ReactElement } from "react";
 import { SessionItem } from "#/routes/_authenticated/_components/session-item.tsx";
 import type { TOwnSession } from "#/routes/_authenticated/account/_hooks/use-own-sessions.ts";
 
@@ -12,19 +13,19 @@ type TSessionRowProps = {
 	onRevoke: (token: string) => void;
 };
 
-export const SessionRow: FC<TSessionRowProps> = (props): ReactElement => (
+export const SessionRow: Component<TSessionRowProps> = (props): JSX.Element => (
 	<SessionItem
 		userAgent={props.session.userAgent}
 		ipAddress={props.session.ipAddress}
 		createdAt={props.session.createdAt}
 		updatedAt={props.session.updatedAt}
 		badge={
-			props.session.current && (
+			<Show when={props.session.current}>
 				<Badge variant="outline">{AUTH_MESSAGE.SESSION_THIS_DEVICE}</Badge>
-			)
+			</Show>
 		}
 		action={
-			!props.session.current && (
+			<Show when={!props.session.current}>
 				<Button
 					variant="ghost"
 					size="sm"
@@ -34,7 +35,7 @@ export const SessionRow: FC<TSessionRowProps> = (props): ReactElement => (
 				>
 					{AUTH_MESSAGE.SESSION_REVOKE}
 				</Button>
-			)
+			</Show>
 		}
 	/>
 );

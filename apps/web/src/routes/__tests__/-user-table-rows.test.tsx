@@ -1,15 +1,9 @@
+import type { JSX } from "@solidjs/web";
 import { PermissionsProvider } from "@app/components/guard/permissions-provider";
 import { PERMISSION, type TPermission } from "@app/permissions";
 import { SORT_DIRECTION, type TUser, USER_SORT } from "@app/schemas";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-	render,
-	waitFor,
-	within,
-	type RenderResult,
-	screen,
-} from "@testing-library/react";
-import type { ReactElement } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/solid-query";
+import { render, screen, within } from "@solidjs/testing-library";
 import type { TSearchControl } from "#/libs/forms/use-search-form.ts";
 import type { TSearchBoxProps } from "#/routes/_authenticated/_components/search-box.tsx";
 import { describe, expect, it, vi } from "vitest";
@@ -17,7 +11,7 @@ import { UserTable } from "#/routes/_authenticated/users/_components/user-table.
 import type { TRoleOption } from "#/routes/_authenticated/users/_hooks/use-role-options.ts";
 
 vi.mock("#/routes/_authenticated/users/_components/user-filters.tsx", () => ({
-	UserFilters: (): ReactElement => <button type="button">Filters</button>,
+	UserFilters: (): JSX.Element => <button type="button">Filters</button>,
 }));
 
 const ACTIONS_LABEL = "user actions";
@@ -28,12 +22,15 @@ vi.mock(
 	"#/routes/_authenticated/users/_hooks/use-users.ts",
 	async (importOriginal) => ({
 		...(await importOriginal<Record<string, unknown>>()),
-		useUserSearch: (): TSearchControl => ({ value: "", onChange: vi.fn() }),
+		useUserSearch: (): TSearchControl => ({
+			value: (): string => "",
+			onChange: vi.fn(),
+		}),
 	}),
 );
 
 vi.mock("#/routes/_authenticated/_components/search-box.tsx", () => ({
-	SearchBox: (props: TSearchBoxProps): ReactElement => (
+	SearchBox: (props: TSearchBoxProps): JSX.Element => (
 		<input aria-label={props.label} />
 	),
 }));
@@ -41,7 +38,7 @@ vi.mock("#/routes/_authenticated/_components/search-box.tsx", () => ({
 vi.mock(
 	"#/routes/_authenticated/users/_components/user-actions-cell.tsx",
 	() => ({
-		UserActionsCell: (): ReactElement => <span>{ACTIONS_LABEL}</span>,
+		UserActionsCell: (): JSX.Element => <span>{ACTIONS_LABEL}</span>,
 	}),
 );
 
@@ -63,22 +60,21 @@ const roleOptions: readonly TRoleOption[] = [
 	{ value: "viewer", label: "Viewer" },
 ];
 
-const renderWithPermissions = (
-	permissions: readonly TPermission[],
-): RenderResult => {
-	const queryClient = new QueryClient();
-	return render(
-		<QueryClientProvider client={queryClient}>
-			<PermissionsProvider permissions={permissions}>
-				<UserTable
-					list={{ items: [user], total: 1, page: 1, pageSize: 20 }}
-					roleOptions={roleOptions}
-					sortBy={USER_SORT.CREATED_AT}
-					sortDir={SORT_DIRECTION.ASC}
-					onChange={() => undefined}
-				/>
-			</PermissionsProvider>
-		</QueryClientProvider>,
+const renderWithPermissions = (permissions: readonly TPermission[]): void => {
+	render(
+		(): JSX.Element => (
+			<QueryClientProvider client={new QueryClient()}>
+				<PermissionsProvider permissions={permissions}>
+					<UserTable
+						list={{ items: [user], total: 1, page: 1, pageSize: 20 }}
+						roleOptions={roleOptions}
+						sortBy={USER_SORT.CREATED_AT}
+						sortDir={SORT_DIRECTION.ASC}
+						onChange={() => undefined}
+					/>
+				</PermissionsProvider>
+			</QueryClientProvider>
+		),
 	);
 };
 
@@ -94,7 +90,7 @@ describe("UserTable with rows", () => {
 	it("shows the role as plain text to someone who cannot edit users", async (): Promise<void> => {
 		renderWithPermissions([]);
 
-		await waitFor((): void => {
+		await vi.waitFor((): void => {
 			expect(screen.getByText(MEMBER_LABEL)).toBeVisible();
 		});
 		expect(
@@ -105,7 +101,7 @@ describe("UserTable with rows", () => {
 	it("shows the role as plain text to someone who can edit users too", async (): Promise<void> => {
 		renderWithPermissions([PERMISSION.USER_UPDATE]);
 
-		await waitFor((): void => {
+		await vi.waitFor((): void => {
 			expect(screen.getByText(MEMBER_LABEL)).toBeVisible();
 		});
 		const row = screen.getByRole("row", { name: /ada@test\.app/i });
@@ -115,7 +111,7 @@ describe("UserTable with rows", () => {
 	it("gives the row its actions cell", async (): Promise<void> => {
 		renderWithPermissions([]);
 
-		await waitFor((): void => {
+		await vi.waitFor((): void => {
 			expect(screen.getByText(ACTIONS_LABEL)).toBeVisible();
 		});
 	});

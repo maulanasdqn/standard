@@ -1,11 +1,12 @@
+import { flush } from "solid-js";
 import { SORT_DIRECTION } from "@app/schemas";
 import { A } from "@mobily/ts-belt";
 import {
 	type ColumnVisibilityState,
 	createColumnHelper,
-	type ReactTable,
-} from "@tanstack/react-table";
-import { act, renderHook } from "@testing-library/react";
+	type Table,
+} from "@app/solid/table";
+import { renderHook } from "@solidjs/testing-library";
 import { describe, expect, it } from "vitest";
 import type { TTableFeatures } from "#/libs/table/features.ts";
 import { useServerTable } from "#/routes/_authenticated/_hooks/use-server-table.ts";
@@ -24,7 +25,7 @@ const columns = helper.columns([
 
 const renderTable = (
 	initialColumnVisibility?: ColumnVisibilityState,
-): { current: ReactTable<TTableFeatures, TRow> } =>
+): Table<TTableFeatures, TRow> =>
 	renderHook(() =>
 		useServerTable({
 			columns,
@@ -41,7 +42,7 @@ const renderTable = (
 		}),
 	).result;
 
-const visibleIds = (table: ReactTable<TTableFeatures, TRow>): string[] => [
+const visibleIds = (table: Table<TTableFeatures, TRow>): string[] => [
 	...A.map(table.getVisibleLeafColumns(), (column) => column.id),
 ];
 
@@ -49,22 +50,21 @@ describe("useServerTable", () => {
 	it("shows every column when no initial visibility is given", (): void => {
 		const result = renderTable();
 
-		expect(visibleIds(result.current)).toEqual([COLUMN.TITLE, COLUMN.BODY]);
+		expect(visibleIds(result)).toEqual([COLUMN.TITLE, COLUMN.BODY]);
 	});
 
 	it("starts with the columns the page asked to hide hidden", (): void => {
 		const result = renderTable({ [COLUMN.BODY]: false });
 
-		expect(visibleIds(result.current)).toEqual([COLUMN.TITLE]);
+		expect(visibleIds(result)).toEqual([COLUMN.TITLE]);
 	});
 
 	it("still lets the columns menu bring a hidden column back", (): void => {
 		const result = renderTable({ [COLUMN.BODY]: false });
 
-		act((): void => {
-			result.current.getColumn(COLUMN.BODY)?.toggleVisibility(true);
-		});
+		result.getColumn(COLUMN.BODY)?.toggleVisibility(true);
+		flush();
 
-		expect(visibleIds(result.current)).toEqual([COLUMN.TITLE, COLUMN.BODY]);
+		expect(visibleIds(result)).toEqual([COLUMN.TITLE, COLUMN.BODY]);
 	});
 });

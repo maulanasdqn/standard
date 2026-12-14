@@ -1,15 +1,20 @@
 import { FadeIn } from "@app/components/motion/fade-in";
-import type { FC, ReactElement, ReactNode } from "react";
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { usePageTransitionKey } from "#/routes/_hooks/use-page-transition-key.ts";
 
 type TPageTransitionProps = {
-	children: ReactNode;
+	children: JSX.Element;
 };
 
-export const PageTransition: FC<TPageTransitionProps> = (
+export const PageTransition: Component<TPageTransitionProps> = (
 	props,
-): ReactElement => {
+): JSX.Element => {
 	const transitionKey = usePageTransitionKey();
 
-	return <FadeIn key={transitionKey}>{props.children}</FadeIn>;
+	return (
+		<Show when={transitionKey()} keyed>
+			{(_key): JSX.Element => <FadeIn>{props.children}</FadeIn>}
+		</Show>
+	);
 };

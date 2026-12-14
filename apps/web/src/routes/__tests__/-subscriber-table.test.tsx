@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { formatDateTime } from "@app/format";
 import { NEWSLETTER_MESSAGE } from "@app/messages";
 import {
@@ -7,8 +8,7 @@ import {
 	SORT_DIRECTION,
 	type TNewsletterSubscriber,
 } from "@app/schemas";
-import { render, type RenderResult, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import { render, screen } from "@solidjs/testing-library";
 import type { TSearchControl } from "#/libs/forms/use-search-form.ts";
 import type { TSearchBoxProps } from "#/routes/_authenticated/_components/search-box.tsx";
 import { describe, expect, it, vi } from "vitest";
@@ -22,14 +22,14 @@ vi.mock(
 	async (importOriginal) => ({
 		...(await importOriginal<Record<string, unknown>>()),
 		useSubscriberSearch: (): TSearchControl => ({
-			value: "",
+			value: (): string => "",
 			onChange: vi.fn(),
 		}),
 	}),
 );
 
 vi.mock("#/routes/_authenticated/_components/search-box.tsx", () => ({
-	SearchBox: (props: TSearchBoxProps): ReactElement => (
+	SearchBox: (props: TSearchBoxProps): JSX.Element => (
 		<input aria-label={props.label} />
 	),
 }));
@@ -37,7 +37,7 @@ vi.mock("#/routes/_authenticated/_components/search-box.tsx", () => ({
 vi.mock(
 	"#/routes/_authenticated/subscribers/_components/subscriber-actions-cell.tsx",
 	() => ({
-		SubscriberActionsCell: (): ReactElement => <span>{ACTIONS_LABEL}</span>,
+		SubscriberActionsCell: (): JSX.Element => <span>{ACTIONS_LABEL}</span>,
 	}),
 );
 
@@ -60,15 +60,18 @@ const subscribers: readonly TNewsletterSubscriber[] = [
 	},
 ];
 
-const renderRows = (items: readonly TNewsletterSubscriber[]): RenderResult =>
+const renderRows = (items: readonly TNewsletterSubscriber[]): void => {
 	render(
-		<SubscriberTable
-			list={{ items, total: items.length, page: 1, pageSize: 20 }}
-			sortBy={NEWSLETTER_SORT.CREATED_AT}
-			sortDir={SORT_DIRECTION.DESC}
-			onChange={() => undefined}
-		/>,
+		(): JSX.Element => (
+			<SubscriberTable
+				list={{ items, total: items.length, page: 1, pageSize: 20 }}
+				sortBy={NEWSLETTER_SORT.CREATED_AT}
+				sortDir={SORT_DIRECTION.DESC}
+				onChange={() => undefined}
+			/>
+		),
 	);
+};
 
 describe("SubscriberTable", () => {
 	it("renders one row per subscriber with its address", (): void => {

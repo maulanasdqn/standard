@@ -1,31 +1,28 @@
-import { A } from "@mobily/ts-belt";
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import { type Component, Repeat } from "solid-js";
 import { cn } from "../lib/utils.ts";
 import { Skeleton } from "../ui/skeleton.tsx";
-import { skeletonSlots } from "./skeleton-slots.ts";
 
 type TCardSkeletonProps = {
-	className?: string;
+	class?: string;
 };
 
 type TCardGridSkeletonProps = {
 	count: number;
-	className?: string;
-	cardClassName?: string;
+	class?: string;
+	cardClass?: string;
 };
 
-export const CardSkeleton: FC<TCardSkeletonProps> = (props): ReactElement => (
-	<Skeleton className={cn("h-[106px] rounded-xl", props.className)} />
-);
-
-export const CardGridSkeleton: FC<TCardGridSkeletonProps> = (
+export const CardSkeleton: Component<TCardSkeletonProps> = (
 	props,
-): ReactElement => (
-	<div
-		className={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", props.className)}
-	>
-		{A.map(skeletonSlots(props.count), (card) => (
-			<CardSkeleton key={card} className={props.cardClassName} />
-		))}
+): JSX.Element => <Skeleton class={cn("h-[106px] rounded-xl", props.class)} />;
+
+export const CardGridSkeleton: Component<TCardGridSkeletonProps> = (
+	props,
+): JSX.Element => (
+	<div class={cn("grid gap-4 sm:grid-cols-2 lg:grid-cols-3", props.class)}>
+		<Repeat count={props.count}>
+			{(): JSX.Element => <CardSkeleton class={props.cardClass} />}
+		</Repeat>
 	</div>
 );

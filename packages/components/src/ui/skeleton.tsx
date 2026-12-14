@@ -1,14 +1,14 @@
-import type * as React from "react";
-import type { FC, ReactElement } from "react";
+import type { ComponentProps, JSX } from "@solidjs/web";
+import { type Component, omit } from "solid-js";
 import { cn } from "../lib/utils.ts";
 
-const Skeleton: FC<React.ComponentProps<"div">> = (props): ReactElement => {
-	const { className, ...rest } = props;
+const Skeleton: Component<ComponentProps<"div">> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="skeleton"
-			className={cn("animate-pulse rounded-md bg-accent", className)}
+			class={cn("animate-pulse rounded-md bg-accent", props.class)}
 			{...rest}
 		/>
 	);

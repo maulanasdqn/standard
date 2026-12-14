@@ -1,16 +1,19 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Button } from "@app/components/ui/button";
 import { Card, CardContent, CardHeader } from "@app/components/ui/card";
 import { CardHeading } from "@app/components/ui/card-heading";
 import { Field } from "@app/components/ui/field";
 import { Input } from "@app/components/ui/input";
 import { AUTH_MESSAGE } from "@app/messages";
-import type { FC, ReactElement } from "react";
 import { useProfileForm } from "#/routes/_authenticated/account/_hooks/use-profile-form.ts";
 
 const PROFILE_NAME_ID = "profile-name";
 
-export const ProfileForm: FC = (): ReactElement => {
+export const ProfileForm: Component = (): JSX.Element => {
 	const { form, onSubmit } = useProfileForm();
+	const isSubmitting = form.useSelector((state) => state.isSubmitting);
+	const isDirty = form.useSelector((state) => state.isDirty);
 
 	return (
 		<Card>
@@ -22,40 +25,36 @@ export const ProfileForm: FC = (): ReactElement => {
 			<CardContent>
 				<form
 					onSubmit={onSubmit}
-					className="flex flex-col gap-4 sm:flex-row sm:items-end"
+					class="flex flex-col gap-4 sm:flex-row sm:items-end"
 				>
 					<form.Field name="name">
-						{(field) => (
+						{(field): JSX.Element => (
 							<Field
 								id={PROFILE_NAME_ID}
 								label={AUTH_MESSAGE.FIELD_NAME}
-								errorMap={field.state.meta.errorMap}
-								className="flex-1"
+								errorMap={field().state.meta.errorMap}
+								class="flex-1"
 							>
-								{(control): ReactElement => (
+								{(control): JSX.Element => (
 									<Input
 										{...control}
-										autoComplete="name"
+										autocomplete="name"
 										placeholder={AUTH_MESSAGE.NAME_PLACEHOLDER}
-										value={field.state.value}
-										onBlur={field.handleBlur}
-										onChange={(event) => field.handleChange(event.target.value)}
+										value={field().state.value}
+										onBlur={() => field().handleBlur()}
+										onInput={(event) =>
+											field().handleChange(event.currentTarget.value)
+										}
 									/>
 								)}
 							</Field>
 						)}
 					</form.Field>
-					<form.Subscribe
-						selector={(state) => [state.isSubmitting, state.isDirty] as const}
-					>
-						{([isSubmitting, isDirty]) => (
-							<Button type="submit" disabled={!isDirty} pending={isSubmitting}>
-								{isSubmitting
-									? AUTH_MESSAGE.PROFILE_SAVING
-									: AUTH_MESSAGE.PROFILE_SAVE}
-							</Button>
-						)}
-					</form.Subscribe>
+					<Button type="submit" disabled={!isDirty()} pending={isSubmitting()}>
+						{isSubmitting()
+							? AUTH_MESSAGE.PROFILE_SAVING
+							: AUTH_MESSAGE.PROFILE_SAVE}
+					</Button>
 				</form>
 			</CardContent>
 		</Card>

@@ -1,4 +1,5 @@
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { ResetLinkInvalid } from "#/routes/_public/reset-password/_components/reset-link-invalid.tsx";
 import { ResetPasswordForm } from "#/routes/_public/reset-password/_components/reset-password-form.tsx";
 import { useResetPasswordForm } from "#/routes/_public/reset-password/_hooks/use-reset-password-form.ts";
@@ -8,14 +9,20 @@ type TResetPasswordPanelProps = {
 	invite: boolean;
 };
 
-export const ResetPasswordPanel: FC<TResetPasswordPanelProps> = (
+export const ResetPasswordPanel: Component<TResetPasswordPanelProps> = (
 	props,
-): ReactElement => {
-	const reset = useResetPasswordForm(props.token, props.invite);
+): JSX.Element => {
+	const reset = useResetPasswordForm(() => ({
+		token: props.token,
+		invite: props.invite,
+	}));
 
-	return reset.linkInvalid ? (
-		<ResetLinkInvalid />
-	) : (
-		<ResetPasswordForm reset={reset} invite={props.invite} />
+	return (
+		<Show
+			when={reset.linkInvalid()}
+			fallback={<ResetPasswordForm reset={reset} invite={props.invite} />}
+		>
+			<ResetLinkInvalid />
+		</Show>
 	);
 };

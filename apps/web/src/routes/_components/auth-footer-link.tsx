@@ -1,5 +1,6 @@
-import { Link, type LinkProps } from "@tanstack/react-router";
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
+import { Link, type LinkProps } from "@tanstack/solid-router";
 
 type TAuthFooterLinkProps = {
 	prompt?: string;
@@ -7,14 +8,14 @@ type TAuthFooterLinkProps = {
 	to: LinkProps["to"];
 };
 
-export const AuthFooterLink: FC<TAuthFooterLinkProps> = (
+export const AuthFooterLink: Component<TAuthFooterLinkProps> = (
 	props,
-): ReactElement => (
-	<p className="text-center text-sm text-muted-foreground">
+): JSX.Element => (
+	<p class="text-center text-sm text-muted-foreground">
 		{props.prompt}{" "}
 		<Link
 			to={props.to}
-			className="font-medium text-foreground underline-offset-4 hover:underline"
+			class="font-medium text-foreground underline-offset-4 hover:underline"
 		>
 			{props.label}
 		</Link>

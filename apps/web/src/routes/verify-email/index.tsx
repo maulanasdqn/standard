@@ -1,20 +1,22 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { AUTH_MESSAGE } from "@app/messages";
 import { verifyEmailSearchSchema } from "@app/schemas";
-import { createFileRoute } from "@tanstack/react-router";
-import { CircleCheck, CircleX } from "lucide-react";
-import type { FC, ReactElement } from "react";
+import { createFileRoute } from "@tanstack/solid-router";
+import { CircleCheck, CircleX } from "@lucide/solid";
 import { match, P } from "ts-pattern";
 import { useSession } from "#/libs/auth/use-session.ts";
 import { AuthLayout } from "#/routes/_components/auth-layout.tsx";
 import { VerifyEmailResult } from "#/routes/verify-email/_components/verify-email-result.tsx";
 
-const VerifyEmailPage: FC = (): ReactElement => {
+const VerifyEmailPage: Component = (): JSX.Element => {
 	const search = Route.useSearch();
-	const signedIn = useSession() !== null;
+	const session = useSession();
+	const signedIn = (): boolean => session() !== null;
 
 	return (
 		<AuthLayout>
-			{match(search.error)
+			{match(search().error)
 				.with(P.string, () => (
 					<VerifyEmailResult
 						icon={CircleX}
@@ -32,9 +34,9 @@ const VerifyEmailPage: FC = (): ReactElement => {
 						title={AUTH_MESSAGE.VERIFY_SUCCESS_TITLE}
 						description={AUTH_MESSAGE.VERIFY_SUCCESS_DESCRIPTION}
 						actionLabel={
-							signedIn ? AUTH_MESSAGE.CONTINUE : AUTH_MESSAGE.SIGN_IN_LINK
+							signedIn() ? AUTH_MESSAGE.CONTINUE : AUTH_MESSAGE.SIGN_IN_LINK
 						}
-						actionTo={signedIn ? "/dashboard" : "/login"}
+						actionTo={signedIn() ? "/dashboard" : "/login"}
 					/>
 				))}
 		</AuthLayout>

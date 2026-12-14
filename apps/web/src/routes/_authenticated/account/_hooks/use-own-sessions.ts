@@ -1,7 +1,8 @@
 import { AUTH_MESSAGE } from "@app/messages";
 import { A } from "@mobily/ts-belt";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/solid-query";
+import { type Accessor, createMemo } from "solid-js";
+import { toast } from "solid-sonner";
 import { authClient } from "#/libs/auth/client.ts";
 
 const OWN_SESSIONS_KEY = ["auth", "own-sessions"] as const;
@@ -17,13 +18,13 @@ export type TOwnSession = {
 };
 
 export type TOwnSessions = {
-	sessions: readonly TOwnSession[];
-	isLoading: boolean;
-	isError: boolean;
-	hasOthers: boolean;
-	pending: boolean;
-	revokingToken: string | null;
-	revokingOthers: boolean;
+	sessions: Accessor<readonly TOwnSession[]>;
+	isLoading: Accessor<boolean>;
+	isError: Accessor<boolean>;
+	hasOthers: Accessor<boolean>;
+	pending: Accessor<boolean>;
+	revokingToken: Accessor<string | null>;
+	revokingOthers: Accessor<boolean>;
 	revoke: (token: string) => void;
 	revokeOthers: () => void;
 };
@@ -55,42 +56,46 @@ const failureToast = (): void => {
 
 export const useOwnSessions = (): TOwnSessions => {
 	const queryClient = useQueryClient();
-	const query = useQuery({
+	const query = useQuery(() => ({
 		queryKey: OWN_SESSIONS_KEY,
 		queryFn: ownSessionsFetch,
-	});
+	}));
 	const refresh = (): Promise<void> =>
 		queryClient.invalidateQueries({ queryKey: OWN_SESSIONS_KEY });
 
-	const revoke = useMutation({
+	const revoke = useMutation(() => ({
 		mutationFn: (token: string) => authClient.revokeSession({ token }),
 		onSuccess: async (): Promise<void> => {
 			await refresh();
 			toast.success(AUTH_MESSAGE.SESSION_REVOKED);
 		},
 		onError: failureToast,
-	});
+	}));
 
-	const revokeOthers = useMutation({
+	const revokeOthers = useMutation(() => ({
 		mutationFn: () => authClient.revokeOtherSessions(),
 		onSuccess: async (): Promise<void> => {
 			await refresh();
 			toast.success(AUTH_MESSAGE.SESSIONS_REVOKED);
 		},
 		onError: failureToast,
-	});
+	}));
 
-	const sessions = A.sort(query.data ?? [], sessionOrder);
+	const loaded = (): boolean => !query.isPending && !query.isError;
+	const sessions = createMemo((): readonly TOwnSession[] =>
+		loaded() ? A.sort(query.data ?? [], sessionOrder) : [],
+	);
 
 	return {
 		sessions,
-		isLoading: query.isLoading,
-		isError: query.isError,
-		hasOthers: A.some(sessions, (session) => !session.current),
-		pending: revoke.isPending || revokeOthers.isPending,
-		revokingToken: revoke.isPending ? (revoke.variables ?? null) : null,
-		revokingOthers: revokeOthers.isPending,
-		revoke: (token: string): void => revoke.mutate(token),
-		revokeOthers: (): void => revokeOthers.mutate(),
+		isLoading: (): boolean => query.isPending,
+		isError: (): boolean => query.isError,
+		hasOthers: (): boolean => A.some(sessions(), (session) => !session.current),
+		pending: (): boolean => revoke.isPending || revokeOthers.isPending,
+		revokingToken: (): string | null =>
+			revoke.isPending ? (revoke.variables ?? null) : null,
+		revokingOthers: (): boolean => revokeOthers.isPending,
+		revoke: (token: string): void => void revoke.mutate(token),
+		revokeOthers: (): void => void revokeOthers.mutate(),
 	};
 };

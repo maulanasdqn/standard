@@ -1,9 +1,10 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { checkRoutePermissions } from "#/libs/auth/route-guard.ts";
 import { NEWSLETTER_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
 import { newsletterSubscriberListInputSchema } from "@app/schemas";
-import { createFileRoute } from "@tanstack/react-router";
-import type { FC, ReactElement } from "react";
+import { createFileRoute } from "@tanstack/solid-router";
 import { searchLenient } from "#/libs/table/search-lenient.ts";
 import { PageTitle } from "#/routes/_authenticated/_components/page-title.tsx";
 import { SubscriberTable } from "#/routes/_authenticated/subscribers/_components/subscriber-table.tsx";
@@ -18,27 +19,27 @@ const subscriberSearchValidate = searchLenient(
 	newsletterSubscriberListInputSchema,
 );
 
-const SubscribersPage: FC = (): ReactElement => {
-	const { data } = useSubscriberList();
+const SubscribersPage: Component = (): JSX.Element => {
+	const list = useSubscriberList();
 	const search = Route.useSearch();
 	const onChange = useSubscriberListChange();
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div class="flex flex-col gap-6">
 			<PageTitle info={NEWSLETTER_MESSAGE.DESCRIPTION}>
 				{NEWSLETTER_MESSAGE.TITLE}
 			</PageTitle>
 			<SubscriberTable
-				list={data}
-				sortBy={search.sortBy}
-				sortDir={search.sortDir}
+				list={list()}
+				sortBy={search().sortBy}
+				sortDir={search().sortDir}
 				onChange={onChange}
 			/>
 		</div>
 	);
 };
 
-const SubscribersPending: FC = (): ReactElement => (
+const SubscribersPending: Component = (): JSX.Element => (
 	<ListPageSkeleton columns={5} />
 );
 

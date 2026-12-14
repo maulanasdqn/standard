@@ -1,9 +1,10 @@
-import type * as React from "react";
-import type { FC, ReactElement } from "react";
+import { Polymorphic } from "@kobalte/core/polymorphic";
+import { LoaderCircle } from "@lucide/solid";
+import type { JSX, ValidComponent } from "@solidjs/web";
 import { cva, type VariantProps } from "class-variance-authority";
-import { Loader2 } from "lucide-react";
+import { omit, Show } from "solid-js";
+import type { TPolymorphicProps } from "../lib/polymorphic.ts";
 import { cn } from "../lib/utils.ts";
-import { Slot } from "radix-ui";
 
 const buttonVariants = cva(
 	"inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium whitespace-nowrap transition-all outline-none active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-pending:[&>svg:not([data-spinner])]:hidden aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -39,48 +40,45 @@ const buttonVariants = cva(
 	},
 );
 
-const Button: FC<
-	React.ComponentProps<"button"> &
-		VariantProps<typeof buttonVariants> & {
-			asChild?: boolean;
-			pending?: boolean;
-		}
-> = (props): ReactElement => {
-	const {
-		className,
-		variant = "default",
-		size = "default",
-		asChild = false,
-		pending = false,
-		disabled,
-		children,
-		...rest
-	} = props;
+type TButtonProps = VariantProps<typeof buttonVariants> & {
+	disabled?: boolean;
+	pending?: boolean;
+};
 
-	const Comp = asChild ? Slot.Root : "button";
+const Button = <TElement extends ValidComponent = "button">(
+	props: TPolymorphicProps<TElement, TButtonProps>,
+): JSX.Element => {
+	const rest = omit(
+		props,
+		"as",
+		"class",
+		"variant",
+		"size",
+		"pending",
+		"disabled",
+		"children",
+	);
 
 	return (
-		<Comp
+		<Polymorphic
+			as={props.as ?? "button"}
 			data-slot="button"
-			data-variant={variant}
-			data-size={size}
-			data-pending={pending || undefined}
-			aria-busy={pending || undefined}
-			disabled={disabled || pending}
-			className={cn(buttonVariants({ variant, size, className }))}
+			data-variant={props.variant ?? "default"}
+			data-size={props.size ?? "default"}
+			data-pending={props.pending ? "true" : undefined}
+			aria-busy={props.pending ? "true" : undefined}
+			disabled={props.disabled || props.pending}
+			class={cn(
+				buttonVariants({ variant: props.variant, size: props.size }),
+				props.class,
+			)}
 			{...rest}
 		>
-			{asChild ? (
-				children
-			) : (
-				<>
-					{pending && (
-						<Loader2 data-spinner className="animate-spin" aria-hidden />
-					)}
-					{children}
-				</>
-			)}
-		</Comp>
+			<Show when={props.pending}>
+				<LoaderCircle data-spinner class="animate-spin" aria-hidden="true" />
+			</Show>
+			{props.children}
+		</Polymorphic>
 	);
 };
 

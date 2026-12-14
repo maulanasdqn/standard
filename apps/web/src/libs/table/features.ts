@@ -3,11 +3,11 @@ import {
 	rowPaginationFeature,
 	rowSortingFeature,
 	tableFeatures,
-} from "@tanstack/react-table";
+} from "@app/solid/table";
 
 export type TColumnMeta = {
-	className?: string;
-	headerClassName?: string;
+	class?: string;
+	headerClass?: string;
 	label?: string;
 };
 

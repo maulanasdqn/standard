@@ -1,4 +1,5 @@
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { APP_MESSAGE } from "@app/messages";
 import { ConfirmDialog } from "#/routes/_authenticated/_components/confirm-dialog.tsx";
 import { RowActionsMenu } from "#/routes/_authenticated/_components/row-actions-menu.tsx";
@@ -12,13 +13,13 @@ type TRowActionsCellProps = {
 	confirmDescription: string;
 };
 
-export const RowActionsCell: FC<TRowActionsCellProps> = (
+export const RowActionsCell: Component<TRowActionsCellProps> = (
 	props,
-): ReactElement => (
+): JSX.Element => (
 	<>
 		<RowActionsMenu actions={props.actions} />
 		<ConfirmDialog
-			open={props.confirm.open}
+			open={props.confirm.open()}
 			title={props.confirmTitle}
 			description={props.confirmDescription}
 			confirmLabel={APP_MESSAGE.DELETE}

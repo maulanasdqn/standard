@@ -1,43 +1,48 @@
 import { DASHBOARD_MESSAGE } from "@app/messages";
-import { Shield, StickyNote, Users } from "lucide-react";
-import type { FC, ReactElement } from "react";
+import { Shield, StickyNote, Users } from "@lucide/solid";
+import { A } from "@mobily/ts-belt";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { StatCard } from "#/routes/_authenticated/dashboard/_components/stat-card.tsx";
 import {
 	useDashboardNotes,
-	useDashboardRoles,
 	useDashboardUsers,
 } from "#/routes/_authenticated/dashboard/_hooks/use-dashboard.ts";
+import { useRoleList } from "#/routes/_authenticated/roles/_hooks/use-roles.ts";
 
-export const UserStat: FC = (): ReactElement => {
-	const { total } = useDashboardUsers();
+export const UserStat: Component = (): JSX.Element => {
+	const users = useDashboardUsers();
+
 	return (
 		<StatCard
 			title={DASHBOARD_MESSAGE.TOTAL_USERS}
-			value={total}
+			value={users().total}
 			icon={Users}
 			to="/users"
 		/>
 	);
 };
 
-export const RoleStat: FC = (): ReactElement => {
-	const { total } = useDashboardRoles();
+export const RoleStat: Component = (): JSX.Element => {
+	const roles = useRoleList();
+
 	return (
 		<StatCard
 			title={DASHBOARD_MESSAGE.TOTAL_ROLES}
-			value={total}
+			value={A.length(roles().items)}
 			icon={Shield}
 			to="/roles"
 		/>
 	);
 };
 
-export const NoteStat: FC = (): ReactElement => {
-	const { total } = useDashboardNotes();
+export const NoteStat: Component = (): JSX.Element => {
+	const notes = useDashboardNotes();
+
 	return (
 		<StatCard
 			title={DASHBOARD_MESSAGE.TOTAL_NOTES}
-			value={total}
+			value={notes().total}
 			icon={StickyNote}
 			to="/notes"
 		/>

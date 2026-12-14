@@ -1,6 +1,6 @@
 ---
 name: ts-conventions
-description: Apply this project's TypeScript conventions. Load this BEFORE writing or editing any .ts/.tsx file in this repo, including a one-line change, and re-check it before calling the work done. Covers the React component signature (`const X: FC<TProps> = (props): ReactElement =>`, props read as `props.x`), arrow functions only (no `function` keyword except generators), no plain strings (user-facing copy in @app/messages, or a shared package's own messages file, domain keys in shared const objects), 200-line file limit, logic/UI separation, T/I/E naming prefixes, ts-pattern for conditionals, ts-belt for arrays/objects, Effect for apps/api business logic, explicit return types everywhere, and no em dashes anywhere in the repository.
+description: Apply this project's TypeScript conventions. Load this BEFORE writing or editing any .ts/.tsx file in this repo, including a one-line change, and re-check it before calling the work done. Covers the SolidJS component signature (`const X: Component<TProps> = (props): JSX.Element =>`, props read as `props.x` and never destructured), arrow functions only (no `function` keyword except generators), no plain strings (user-facing copy in @app/messages, or a shared package's own messages file, domain keys in shared const objects), 200-line file limit, logic/UI separation, T/I/E naming prefixes, ts-pattern for conditionals, ts-belt for arrays/objects, Effect for apps/api business logic, explicit return types everywhere, and no em dashes anywhere in the repository.
 ---
 
 # TypeScript conventions
@@ -9,43 +9,9 @@ Non-negotiable rules for every `.ts`/`.tsx` file written or edited in this proje
 
 Read the whole file before writing code, and run through it again before calling the work done; the rule most often missed on the second pass is **no plain strings**, immediately below.
 
-## React component signature
+## Component signature
 
-Every component is written exactly like this:
-
-```tsx
-const UsersPage: FC = (): ReactElement => { ... };
-
-export const UserTable: FC<TUserTableProps> = (props): ReactElement => {
-	return match(A.isEmpty(props.users)) ...
-};
-```
-
-Three parts, all required:
-
-1. The const carries `FC`, or `FC<TProps>` when the component takes props
-2. The return type `ReactElement` is still written out, even though `FC` implies it
-3. **Props are never destructured in the parameter list.** The parameter is a single `props`, and values are read as `props.users`
-
-The one case that destructures is a props type with defaults or a rest element, where the destructuring moves to the first line of the body and the rest element is named `rest`, never `props`:
-
-```tsx
-export const Guard: FC<TGuardProps> = (props): ReactElement => {
-	const { permissions, mode = "all", fallback = null, children } = props;
-	...
-};
-
-const Card: FC<ComponentProps<"div">> = (props): ReactElement => {
-	const { className, ...rest } = props;
-	return <div className={cn("...", className)} {...rest} />;
-};
-```
-
-This applies to the shadcn/ui primitives in `packages/components/src/ui/` too, which arrive from upstream with destructured parameters and must be converted by hand.
-
-## Solid component signature
-
-The web app moves from React to SolidJS 2. React code keeps the rules above until it is replaced. A new Solid component is written like this:
+The web app uses SolidJS 2. Every component is written exactly like this:
 
 ```tsx
 export const UserCard: Component<TUserCardProps> = (props): JSX.Element => (
@@ -62,8 +28,6 @@ export const Card: Component<ComponentProps<"div">> = (props): JSX.Element => {
 2. **Props are never destructured, in the parameter list or in the body.** A destructured prop stops updating. Use `merge` for defaults and `omit` for a rest object
 3. A component passes values to a child (`value={count()}`), and a hook takes accessors (`useNote(() => props.id)`)
 4. A signal or a prop is read in JSX, a memo or an event handler, never at the top of a component body. Do not use `untrack` to hide the warning
-
-`createEffect` is the `useEffect` of Solid, so the rule in "No useEffect" applies to it also. Only `packages/solid` uses it. A DOM listener, a timer or a focus change starts in `onSettled`, which returns its cleanup. `onCleanup` throws in a ref callback.
 
 Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/solid` before you write Solid code.
 
@@ -91,7 +55,7 @@ Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/
 
 ### The component kit
 
-`@app/components-solid` is the Solid version of `@app/components`, with the same file names and the same look. It takes the name `@app/components` when the React kit is deleted. These points differ from the React kit:
+`@app/components` has the look and the file names of shadcn/ui, on Kobalte primitives. The shadcn/ui command line tool writes React code, so a new primitive is written by hand. These points differ from the upstream examples:
 
 - `as` replaces `asChild`: `<DropdownMenuTrigger as={Button} variant="outline">`, or `as={(link) => <a href={path} {...link} />}` for a link
 - `onChange` replaces `onCheckedChange` and `onValueChange`
@@ -101,16 +65,16 @@ Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/
 - The state attributes are `data-expanded`, `data-closed`, `data-checked`, `data-selected` and `data-highlighted`, not `data-state`
 - A `DropdownMenu` keeps its default `modal`. With `modal={false}`, the focus does not return to the trigger, and a menu in an open sheet is hidden from screen readers
 - `PopoverContent` moves the focus to its first control, and gives it back to the trigger on close. Kobalte does this only for a `modal` popover
-- React events that bubble have a different name: `onFocusIn` and `onFocusOut` replace `onFocus` and `onBlur` on a parent element
+- `onFocus` and `onBlur` do not bubble. A parent element uses `onFocusIn` and `onFocusOut`
 
 Import a Kobalte dialog as a namespace (`import * as SheetPrimitive from "@kobalte/core/dialog"`). The `Dialog` and `AlertDialog` objects share one root, so the `Dialog.Content` of an app that loads both is an alert dialog.
 
 ## Arrow functions only
 
-Every function is an arrow function assigned to a `const`. The `function` keyword is not used: not for React components, not for route pages, not for default-exported helpers.
+Every function is an arrow function assigned to a `const`. The `function` keyword is not used: not for components, not for route pages, not for default-exported helpers.
 
 ```ts
-const HealthPage = (): ReactElement => { ... };
+const HealthPage: Component = (): JSX.Element => { ... };
 
 const globalSetup = async (): Promise<void> => { ... };
 export default globalSetup;
@@ -123,7 +87,7 @@ export const noteCreate = Effect.fn("noteCreate")(function* (input) { ... });
 const program = Effect.gen(function* () { ... });
 ```
 
-The shadcn/ui primitives in `packages/components/src/ui/` follow this rule too, so they differ from what `shadcn add` emits upstream; convert any newly added component by hand before committing it.
+The primitives in `packages/components/src/ui/` follow this rule too, so they differ from the shadcn/ui source they are modelled on.
 
 ## No plain strings
 
@@ -159,7 +123,7 @@ match(status).with(HEALTH_STATUS.OK, () => ...)      // not .with("ok", ...)
 
 That last set matters because TypeScript does not protect you here: rename the value and a stale `.with("ok", ...)` arm still compiles, silently never matching.
 
-**Exempt:** Tailwind class strings inside `className`, and route paths handled by the router's own typed API. Those are styling and framework syntax, not named values, and constant-ising them makes the code worse.
+**Exempt:** Tailwind class strings inside `class`, and route paths handled by the router's own typed API. Those are styling and framework syntax, not named values, and constant-ising them makes the code worse.
 
 **Two catalogues are shared by every app in the workspace**, and their keys have a fixed shape so a second app can add to them without colliding with the first:
 
@@ -182,15 +146,16 @@ note-list.tsx      -> renders <ul>, no useQuery/useMutation calls
 use-notes.ts        -> useNoteList(), useNoteCreate(), useNoteDelete()
 ```
 
-## No useEffect
+## No createEffect
 
-`useEffect` and `useLayoutEffect` are not used anywhere, the component kit included, and Biome refuses the import. Every case it would cover has a TanStack or React 19 shape:
+`createEffect` and `createRenderEffect` are used only in `packages/solid`, and Biome refuses the import in all other files. Every case they would cover has a different shape:
 
 - Server data is a query, form state is a form, URL state is the router search; none of them is copied into local state by an effect
-- A prop that seeds shared state is the store's initial value or a fallback in the `useStore` selector (`storedOpen ?? defaultOpen`), not a write after render
-- A DOM or window listener, an animation or a timer starts in a ref callback that returns its cleanup, wrapped in `useCallback` so it re-runs only when its inputs change
+- A value that depends on a signal or a prop is a `createMemo` or an accessor, not a second signal
+- A prop that seeds shared state is the store's initial value or a fallback in the `useSelector` selector (`storedOpen ?? defaultOpen`), not a write after render
+- A DOM or window listener, a timer or a focus change starts in `onSettled`, which returns its cleanup. `onCleanup` throws in a ref callback
 
-React hooks are defined in `_hooks/*`, `libs/*` or `packages/components`. A route file or a `_components/*.tsx` only calls them and defines none of its own.
+Hooks are defined in `_hooks/*`, `libs/*`, `packages/components` or `packages/solid`. A route file or a `_components/*.tsx` only calls them and defines none of its own.
 
 ## No comments
 
@@ -257,7 +222,7 @@ This is what forcing ts-pattern here would fight: Effect's own style guide (ship
 - **Use cases** are `Effect.fn("name")(function* (input) {...})` programs that pull dependencies with `yield* SomeService`, never a hand-rolled `makeXxx(deps) => (input) => ...` DI pattern; Effect's own context resolution replaces that entirely
 - **The oRPC boundary** (`platform/orpc/run-effect.ts`) is the only place an Effect program is run and crosses back into Promise-land: it catches every expected tagged error into a plain value *before* `runPromise` (so only real defects can reject the promise), then maps by `_tag` to an `ORPCError`
 - Third-party Promise-based APIs that aren't Effect-aware (better-auth's `databaseHooks`, a callback-based queue consumer) are left as plain async functions at that exact seam, so wrap them in `Effect.tryPromise` on the Effect side rather than forcing the whole third-party surface through Effect
-- Everything outside `apps/api`'s business-logic layers (React components/hooks, oRPC/Hono framework wiring, scripts) stays plain Promise/async-await, because Effect isn't a repo-wide requirement, it's scoped to where it's actually doing DI/error-typing work
+- Everything outside `apps/api`'s business-logic layers (Solid components/hooks, oRPC/Hono framework wiring, scripts) stays plain Promise/async-await, because Effect isn't a repo-wide requirement, it's scoped to where it's actually doing DI/error-typing work
 
 ## ts-belt for arrays and objects
 
