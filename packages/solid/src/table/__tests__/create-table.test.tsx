@@ -1,80 +1,17 @@
-import type { JSX } from "@solidjs/web";
 import { cleanup, render, screen } from "@solidjs/testing-library";
-import { createSignal, flush, For } from "solid-js";
+import type { JSX } from "@solidjs/web";
+import { type Component, createSignal, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createTable, type SortingState, type Table } from "../index.ts";
 import {
-	columnVisibilityFeature,
-	createColumnHelper,
-	createTable,
-	flexRender,
-	rowPaginationFeature,
-	rowSortingFeature,
-	type SortingState,
-	type Table,
-	tableFeatures,
-} from "../index.ts";
-
-type TUser = { id: string; name: string; age: number };
-
-const FEATURES = tableFeatures({
-	rowSortingFeature,
-	rowPaginationFeature,
-	columnVisibilityFeature,
-});
-
-const helper = createColumnHelper<typeof FEATURES, TUser>();
-
-const COLUMNS = helper.columns([
-	helper.accessor("name", {
-		header: "Name",
-		cell: (context) => <strong>{context.getValue()}</strong>,
-	}),
-	helper.accessor("age", { header: "Age" }),
-]);
-
-const ADA: TUser = { id: "1", name: "Ada", age: 36 };
-const GRACE: TUser = { id: "2", name: "Grace", age: 85 };
-
-const View = (props: { table: Table<typeof FEATURES, TUser> }): JSX.Element => (
-	<table>
-		<thead>
-			<For each={props.table.getHeaderGroups()}>
-				{(group) => (
-					<tr>
-						<For each={group.headers}>
-							{(header) => (
-								<th data-sorted={String(header.column.getIsSorted())}>
-									{flexRender(
-										header.column.columnDef.header,
-										header.getContext(),
-									)}
-								</th>
-							)}
-						</For>
-					</tr>
-				)}
-			</For>
-		</thead>
-		<tbody>
-			<For each={props.table.getRowModel().rows}>
-				{(row) => (
-					<tr>
-						<For each={row.getVisibleCells()}>
-							{(cell) => (
-								<td>
-									{flexRender(cell.column.columnDef.cell, cell.getContext())}
-								</td>
-							)}
-						</For>
-					</tr>
-				)}
-			</For>
-		</tbody>
-	</table>
-);
-
-const texts = (role: string): (string | null)[] =>
-	screen.queryAllByRole(role).map((node) => node.textContent);
+	ADA,
+	COLUMNS,
+	FEATURES,
+	GRACE,
+	type TUser,
+	texts,
+	View,
+} from "./table-fixture.tsx";
 
 const warned = vi.fn();
 
@@ -112,6 +49,28 @@ describe("createTable", () => {
 		setData([GRACE, ADA]);
 		flush();
 		expect(texts("cell")).toEqual(["Grace", "85", "Ada", "36"]);
+	});
+
+	it("reads reactive options in a component without a warning", () => {
+		const [data, setData] = createSignal<readonly TUser[]>([ADA]);
+		const List: Component = (): JSX.Element => {
+			const table = createTable({
+				features: FEATURES,
+				columns: COLUMNS,
+				get data() {
+					return data();
+				},
+				get state() {
+					return { sorting: [{ id: "name", desc: data().length > 1 }] };
+				},
+			});
+			return <View table={table} />;
+		};
+		render(() => <List />);
+
+		setData([ADA, GRACE]);
+		flush();
+		expect(texts("cell")).toEqual(["Ada", "36", "Grace", "85"]);
 	});
 
 	it("hides and shows a column", () => {

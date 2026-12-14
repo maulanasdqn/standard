@@ -63,7 +63,7 @@ export const Card: Component<ComponentProps<"div">> = (props): JSX.Element => {
 3. A component passes values to a child (`value={count()}`), and a hook takes accessors (`useNote(() => props.id)`)
 4. A signal or a prop is read in JSX, a memo or an event handler, never at the top of a component body. Do not use `untrack` to hide the warning
 
-`createEffect` is the `useEffect` of Solid, so the rule in "No useEffect" applies to it also. Only `packages/solid` uses it.
+`createEffect` is the `useEffect` of Solid, so the rule in "No useEffect" applies to it also. Only `packages/solid` uses it. A DOM listener, a timer or a focus change starts in `onSettled`, which returns its cleanup. `onCleanup` throws in a ref callback.
 
 Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/solid` before you write Solid code.
 
@@ -84,6 +84,8 @@ Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/
 - `@app/solid/form` gives accessors: read `field().state.value` and `isSubmitting()`. Pass `formSubmitHandler(form)` to the `<form>`
 - A text input reports each keystroke with `onInput`. The native `onChange` fires only when the input loses the focus
 - `query.data` waits for the data in the nearest `<Loading>`, and throws when the query failed. Read `query.isPending` and `query.isError` first when the screen shows these states itself
+- A refetch changes `query.data` in place, so its identity stays the same and a table does not see the change. Read loader data with `useLoadedData` from `libs/orpc/procedure-query.ts`. It gives plain data, with a new identity only for the parts that changed
+- `mutate` takes no callbacks. Pass the follow-up of a mutation as `onDone` to `useProcedureMutation`. It does not run when the user left the screen
 - An `onSubmit` that navigates reads the search params before the first `await`. The route can change during the wait
 
 ### The component kit
@@ -97,6 +99,7 @@ Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/
 - A menu item takes `closeOnSelect={false}` to keep the menu open, and its `onSelect` receives no event
 - The state attributes are `data-expanded`, `data-closed`, `data-checked`, `data-selected` and `data-highlighted`, not `data-state`
 - A `DropdownMenu` keeps its default `modal`. With `modal={false}`, the focus does not return to the trigger, and a menu in an open sheet is hidden from screen readers
+- `PopoverContent` moves the focus to its first control, and gives it back to the trigger on close. Kobalte does this only for a `modal` popover
 - React events that bubble have a different name: `onFocusIn` and `onFocusOut` replace `onFocus` and `onBlur` on a parent element
 
 Import a Kobalte dialog as a namespace (`import * as SheetPrimitive from "@kobalte/core/dialog"`). The `Dialog` and `AlertDialog` objects share one root, so the `Dialog.Content` of an app that loads both is an alert dialog.
