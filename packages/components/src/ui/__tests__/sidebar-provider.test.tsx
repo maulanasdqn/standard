@@ -1,11 +1,6 @@
-import {
-	act,
-	cleanup,
-	fireEvent,
-	render,
-	screen,
-} from "@testing-library/react";
-import type { FC, ReactElement } from "react";
+import { cleanup, fireEvent, render, screen } from "@solidjs/testing-library";
+import type { JSX } from "@solidjs/web";
+import { type Component, flush } from "solid-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	SIDEBAR_KEYBOARD_SHORTCUT,
@@ -25,26 +20,30 @@ vi.hoisted((): void => {
 
 const SHORTCUT = { key: SIDEBAR_KEYBOARD_SHORTCUT, ctrlKey: true };
 
-const SidebarState: FC = (): ReactElement => <p>{useSidebar().state}</p>;
+const SidebarState: Component = (): JSX.Element => {
+	const sidebar = useSidebar();
+	return <p>{sidebar.state()}</p>;
+};
 
 const toggleByShortcut = (): void => {
-	act((): void => {
-		fireEvent.keyDown(window, SHORTCUT);
-	});
+	fireEvent.keyDown(window, SHORTCUT);
+	flush();
 };
 
 describe("SidebarProvider", () => {
+	afterEach(cleanup);
+
 	beforeEach((): void => {
 		sidebarStore.setState((state) => ({ ...state, open: undefined }));
 	});
 
-	afterEach(cleanup);
-
 	it("starts expanded unless told otherwise", (): void => {
 		render(
-			<SidebarProvider>
-				<SidebarState />
-			</SidebarProvider>,
+			(): JSX.Element => (
+				<SidebarProvider>
+					<SidebarState />
+				</SidebarProvider>
+			),
 		);
 
 		expect(screen.getByText(SIDEBAR_STATE.EXPANDED)).toBeTruthy();
@@ -52,9 +51,11 @@ describe("SidebarProvider", () => {
 
 	it("starts collapsed when defaultOpen is false", (): void => {
 		render(
-			<SidebarProvider defaultOpen={false}>
-				<SidebarState />
-			</SidebarProvider>,
+			(): JSX.Element => (
+				<SidebarProvider defaultOpen={false}>
+					<SidebarState />
+				</SidebarProvider>
+			),
 		);
 
 		expect(screen.getByText(SIDEBAR_STATE.COLLAPSED)).toBeTruthy();
@@ -62,9 +63,11 @@ describe("SidebarProvider", () => {
 
 	it("toggles on the keyboard shortcut, both ways", (): void => {
 		render(
-			<SidebarProvider>
-				<SidebarState />
-			</SidebarProvider>,
+			(): JSX.Element => (
+				<SidebarProvider>
+					<SidebarState />
+				</SidebarProvider>
+			),
 		);
 
 		toggleByShortcut();
@@ -75,9 +78,11 @@ describe("SidebarProvider", () => {
 
 	it("stops listening for the shortcut once unmounted", (): void => {
 		const view = render(
-			<SidebarProvider>
-				<SidebarState />
-			</SidebarProvider>,
+			(): JSX.Element => (
+				<SidebarProvider>
+					<SidebarState />
+				</SidebarProvider>
+			),
 		);
 
 		view.unmount();

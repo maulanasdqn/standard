@@ -42,7 +42,7 @@ export const LANDING_STACK: readonly TLandingStackGroup[] = [
 	},
 	{
 		title: "Web",
-		items: ["React 19", "TanStack Router", "TanStack Query", "Vite"],
+		items: ["SolidJS 2", "TanStack Router", "TanStack Query", "Vite"],
 	},
 	{
 		title: "Services",

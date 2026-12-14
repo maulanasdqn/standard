@@ -1,10 +1,10 @@
 import { ROLE } from "@app/permissions";
 import { userInviteInputSchema } from "@app/schemas";
-import { useForm } from "@tanstack/react-form";
-import { useNavigate } from "@tanstack/react-router";
-import type { FormEvent } from "react";
+import { createForm } from "@app/solid/form";
+import { useNavigate } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import type { z } from "zod";
-import type { TFormHook, TSchemaForm } from "#/libs/forms/form-hook.ts";
+import { formSubmitHandler, type TFormHook } from "#/libs/forms/form-hook.ts";
 import { useUserInvite } from "#/routes/_authenticated/users/_hooks/use-user-admin.ts";
 
 type TUserInviteValues = z.input<typeof userInviteInputSchema>;
@@ -15,32 +15,26 @@ const DEFAULT_VALUES: TUserInviteValues = {
 	role: ROLE.VIEWER,
 };
 
-export type TUserInviteForm = TFormHook<
-	TSchemaForm<TUserInviteValues, typeof userInviteInputSchema>
-> & {
-	isPending: boolean;
+export type TUserInviteForm = TFormHook<TUserInviteValues> & {
+	isPending: Accessor<boolean>;
 };
 
 export const useUserInviteForm = (): TUserInviteForm => {
 	const navigate = useNavigate();
-	const userInvite = useUserInvite();
+	const userInvite = useUserInvite(() => void navigate({ to: "/users" }));
 
-	const form = useForm({
+	const form = createForm<TUserInviteValues>(() => ({
 		defaultValues: DEFAULT_VALUES,
 		validators: {
 			onBlur: userInviteInputSchema,
 			onSubmit: userInviteInputSchema,
 		},
-		onSubmit: ({ value }): void =>
-			userInvite.mutate(value, {
-				onSuccess: () => void navigate({ to: "/users" }),
-			}),
-	});
+		onSubmit: ({ value }): void => void userInvite.mutate(value),
+	}));
 
-	const onSubmit = (event: FormEvent): void => {
-		event.preventDefault();
-		void form.handleSubmit();
+	return {
+		form,
+		onSubmit: formSubmitHandler(form),
+		isPending: (): boolean => userInvite.isPending,
 	};
-
-	return { form, onSubmit, isPending: userInvite.isPending };
 };

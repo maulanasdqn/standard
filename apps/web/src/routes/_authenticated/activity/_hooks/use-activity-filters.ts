@@ -2,7 +2,7 @@ import { ACTIVITY_ACTION, ACTIVITY_RESOURCE_TYPE } from "@app/activity";
 import { ACTIVITY_ACTION_LABEL, ACTIVITY_ENTITY_LABEL } from "@app/messages";
 import type { TActivityListSearch } from "@app/schemas";
 import { A, D } from "@mobily/ts-belt";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/solid-router";
 import type { TFilterOption } from "#/routes/_authenticated/_components/filter-select.tsx";
 import {
 	blankToUndefined,
@@ -54,7 +54,8 @@ export const useActivityFilters = (): TFilterPanel<TActivityFilterValues> => {
 	const search = routeApi.useSearch();
 
 	return useFilterPanel({
-		applied: normalize(D.selectKeys(search, D.keys(EMPTY))),
+		applied: (): TActivityFilterValues =>
+			normalize(D.selectKeys(search(), D.keys(EMPTY))),
 		empty: EMPTY,
 		normalize,
 		count,

@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { formatDateTime, orDash } from "@app/format";
 import {
 	ACTIVITY_ACTION_LABEL,
@@ -11,8 +12,7 @@ import {
 	type TActivitySort,
 	type TSortDirection,
 } from "@app/schemas";
-import { createColumnHelper, type ReactTable } from "@tanstack/react-table";
-import type { ReactElement } from "react";
+import { createColumnHelper, type Table } from "@app/solid/table";
 import type { TTableFeatures } from "#/libs/table/features.ts";
 import type { TListChange } from "#/libs/table/list-patch.ts";
 import { useServerTable } from "#/routes/_authenticated/_hooks/use-server-table.ts";
@@ -31,7 +31,7 @@ const SORT_KEYS: readonly TActivitySort[] = [
 const columns = helper.columns([
 	helper.accessor("createdAt", {
 		header: ACTIVITY_MESSAGE.COLUMN_WHEN,
-		meta: { className: "whitespace-nowrap text-muted-foreground" },
+		meta: { class: "whitespace-nowrap text-muted-foreground" },
 		cell: (context): string => formatDateTime(context.getValue()),
 	}),
 	helper.accessor("actorEmail", {
@@ -45,12 +45,12 @@ const columns = helper.columns([
 	}),
 	helper.accessor("resourceType", {
 		header: ACTIVITY_MESSAGE.COLUMN_ENTITY,
-		cell: (context): ReactElement => (
+		cell: (context): JSX.Element => (
 			<>
-				<span className="text-muted-foreground">
+				<span class="text-muted-foreground">
 					{ACTIVITY_ENTITY_LABEL[context.getValue()]}
 				</span>{" "}
-				<code className="text-xs text-muted-foreground">
+				<code class="text-xs text-muted-foreground">
 					{context.row.original.resourceId}
 				</code>
 			</>
@@ -59,11 +59,12 @@ const columns = helper.columns([
 	helper.accessor("metadata", {
 		header: ACTIVITY_MESSAGE.COLUMN_DETAILS,
 		enableSorting: false,
-		meta: { className: "max-w-xs truncate text-xs text-muted-foreground" },
-		cell: (context): ReactElement => {
-			const label = metadataLabel(context.getValue());
-			return <span title={label}>{label}</span>;
-		},
+		meta: { class: "max-w-xs truncate text-xs text-muted-foreground" },
+		cell: (context): JSX.Element => (
+			<span title={metadataLabel(context.getValue())}>
+				{metadataLabel(context.getValue())}
+			</span>
+		),
 	}),
 ]);
 
@@ -76,16 +77,28 @@ export type TActivityTableInput = {
 
 export const useActivityTable = (
 	input: TActivityTableInput,
-): ReactTable<TTableFeatures, TActivity> =>
-	useServerTable({
+): Table<TTableFeatures, TActivity> =>
+	useServerTable<TActivity, TActivitySort>({
 		columns,
-		data: input.list.items,
+		get data(): readonly TActivity[] {
+			return input.list.items;
+		},
 		getRowId,
-		total: input.list.total,
-		page: input.list.page,
-		pageSize: input.list.pageSize,
-		sortBy: input.sortBy,
-		sortDir: input.sortDir,
+		get total(): number {
+			return input.list.total;
+		},
+		get page(): number {
+			return input.list.page;
+		},
+		get pageSize(): number {
+			return input.list.pageSize;
+		},
+		get sortBy(): TActivitySort {
+			return input.sortBy;
+		},
+		get sortDir(): TSortDirection {
+			return input.sortDir;
+		},
 		sortKeys: SORT_KEYS,
-		onChange: input.onChange,
+		onChange: (patch): void => input.onChange(patch),
 	});

@@ -1,12 +1,12 @@
 import { signUpInputSchema } from "@app/schemas";
-import { useForm } from "@tanstack/react-form";
-import { type FormEvent, useState } from "react";
+import { createForm } from "@app/solid/form";
+import { type Accessor, createSignal } from "solid-js";
 import { match, P } from "ts-pattern";
 import type { z } from "zod";
 import { signUpErrorMessage } from "#/libs/auth/auth-error.ts";
 import { AUTH_PATH, authCallbackUrl } from "#/libs/auth/auth-paths.ts";
 import { authClient } from "#/libs/auth/client.ts";
-import type { TFormHook, TSchemaForm } from "#/libs/forms/form-hook.ts";
+import { formSubmitHandler, type TFormHook } from "#/libs/forms/form-hook.ts";
 
 type TRegisterValues = z.input<typeof signUpInputSchema>;
 
@@ -17,18 +17,16 @@ const DEFAULT_VALUES: TRegisterValues = {
 	confirmPassword: "",
 };
 
-export type TRegisterForm = TFormHook<
-	TSchemaForm<TRegisterValues, typeof signUpInputSchema>
-> & {
-	serverError: string | null;
-	sentTo: string | null;
+export type TRegisterForm = TFormHook<TRegisterValues> & {
+	serverError: Accessor<string | null>;
+	sentTo: Accessor<string | null>;
 };
 
 export const useRegisterForm = (): TRegisterForm => {
-	const [serverError, setServerError] = useState<string | null>(null);
-	const [sentTo, setSentTo] = useState<string | null>(null);
+	const [serverError, setServerError] = createSignal<string | null>(null);
+	const [sentTo, setSentTo] = createSignal<string | null>(null);
 
-	const form = useForm({
+	const form = createForm<TRegisterValues>(() => ({
 		defaultValues: DEFAULT_VALUES,
 		validators: { onBlur: signUpInputSchema, onSubmit: signUpInputSchema },
 		onSubmit: async ({ value }) => {
@@ -40,15 +38,12 @@ export const useRegisterForm = (): TRegisterForm => {
 				callbackURL: authCallbackUrl(AUTH_PATH.VERIFY_EMAIL),
 			});
 			match(error)
-				.with(P.nullish, (): void => setSentTo(value.email))
-				.otherwise((found): void => setServerError(signUpErrorMessage(found)));
+				.with(P.nullish, (): void => void setSentTo(value.email))
+				.otherwise(
+					(found): void => void setServerError(signUpErrorMessage(found)),
+				);
 		},
-	});
+	}));
 
-	const onSubmit = (event: FormEvent): void => {
-		event.preventDefault();
-		void form.handleSubmit();
-	};
-
-	return { form, serverError, sentTo, onSubmit };
+	return { form, serverError, sentTo, onSubmit: formSubmitHandler(form) };
 };

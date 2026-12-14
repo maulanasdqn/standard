@@ -1,6 +1,6 @@
 import type { TNoteListSearch } from "@app/schemas";
 import { D } from "@mobily/ts-belt";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/solid-router";
 import {
 	blankToUndefined,
 	definedCount,
@@ -48,7 +48,8 @@ export const useNoteFilters = (): TFilterPanel<TNoteFilterValues> => {
 	const search = listRouteApi.useSearch();
 
 	return useFilterPanel({
-		applied: normalize(D.selectKeys(search, D.keys(EMPTY))),
+		applied: (): TNoteFilterValues =>
+			normalize(D.selectKeys(search(), D.keys(EMPTY))),
 		empty: EMPTY,
 		normalize,
 		count,

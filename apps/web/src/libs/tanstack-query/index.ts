@@ -1,4 +1,4 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient } from "@tanstack/solid-query";
 import { queryRetry } from "#/libs/tanstack-query/retry.ts";
 
 export const queryClient = new QueryClient({

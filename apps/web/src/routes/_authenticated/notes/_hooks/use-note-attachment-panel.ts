@@ -5,9 +5,10 @@ import {
 	type TNoteAttachment,
 } from "@app/schemas";
 import { A } from "@mobily/ts-belt";
-import { useIsMutating } from "@tanstack/react-query";
-import { useId, useState, type ChangeEvent, type DragEvent } from "react";
-import { toast } from "sonner";
+import type { JSX } from "@solidjs/web";
+import { useIsMutating } from "@tanstack/solid-query";
+import { type Accessor, createSignal, createUniqueId } from "solid-js";
+import { toast } from "solid-sonner";
 import { match } from "ts-pattern";
 import { orpc } from "#/libs/orpc/client.ts";
 import type { TConfirmedAction } from "#/routes/_authenticated/_hooks/use-confirmed-action.ts";
@@ -18,19 +19,21 @@ import {
 	useNoteAttachmentUpload,
 } from "#/routes/_authenticated/notes/_hooks/use-note-attachments.ts";
 
+export type TFileInputHandler = JSX.ChangeEventHandler<HTMLInputElement, Event>;
+export type TFileDragHandler = JSX.EventHandler<HTMLElement, DragEvent>;
+
 export type TNoteAttachmentPanel = {
-	items: readonly TNoteAttachment[];
-	remaining: number;
-	isFull: boolean;
-	isUploading: boolean;
-	uploadingCount: number;
-	removingId: string | null;
-	isDragging: boolean;
+	items: Accessor<readonly TNoteAttachment[]>;
+	isFull: Accessor<boolean>;
+	isUploading: Accessor<boolean>;
+	uploadingCount: Accessor<number>;
+	removingId: Accessor<string | null>;
+	isDragging: Accessor<boolean>;
 	inputId: string;
-	onInputChange: (event: ChangeEvent<HTMLInputElement>) => void;
-	onDragOver: (event: DragEvent<HTMLElement>) => void;
+	onInputChange: TFileInputHandler;
+	onDragOver: TFileDragHandler;
 	onDragLeave: () => void;
-	onDrop: (event: DragEvent<HTMLElement>) => void;
+	onDrop: TFileDragHandler;
 	onRemoveRequest: (id: string) => void;
 	removal: TConfirmedAction<string>;
 };
@@ -59,24 +62,26 @@ const accepted = (files: readonly File[]): readonly File[] =>
 	A.filter(files, (file) => noteAttachmentFileSchema.safeParse(file).success);
 
 export const useNoteAttachmentPanel = (
-	noteId: string,
+	noteId: Accessor<string>,
 ): TNoteAttachmentPanel => {
-	const { data } = useNoteAttachmentList(noteId);
+	const items = useNoteAttachmentList(noteId);
 	const upload = useNoteAttachmentUpload();
 	const remove = useNoteAttachmentRemove();
-	const uploadingCount = useIsMutating({
+	const uploadingCount = useIsMutating(() => ({
 		mutationKey: orpc.note.attachment.upload.mutationKey(),
-	});
-	const inputId = useId();
-	const [isDragging, setIsDragging] = useState(false);
+	}));
+	const inputId = createUniqueId();
+	const [isDragging, setIsDragging] = createSignal(false);
 
-	const remaining = NOTE_ATTACHMENT_MAX_PER_NOTE - data.length;
+	const remaining = (): number => NOTE_ATTACHMENT_MAX_PER_NOTE - items().length;
 
-	const removal = useConfirmedAction<string>((id) => remove.mutate({ id }));
+	const removal = useConfirmedAction<string>(
+		(id): void => void remove.mutate({ id }),
+	);
 
 	const send = (files: readonly File[]): void => {
 		const allowed = accepted(files);
-		const queued = A.take(allowed, Math.max(remaining, 0));
+		const queued = A.take(allowed, Math.max(remaining(), 0));
 
 		match(allowed.length === files.length)
 			.with(false, () => toast.error(NOTE_ATTACHMENT_MESSAGE.REJECTED))
@@ -86,33 +91,35 @@ export const useNoteAttachmentPanel = (
 			.with(true, () => undefined)
 			.otherwise(() => {
 				void Promise.allSettled(
-					A.map(queued, (file) => upload.mutateAsync({ noteId, file })),
+					A.map(queued, (file) => upload.mutate({ noteId: noteId(), file })),
 				).then((outcomes): void => uploadOutcomesAnnounce(outcomes));
 			});
 	};
 
 	return {
-		items: data,
-		remaining,
-		isFull: remaining <= 0,
-		isUploading: upload.isPending,
+		items,
+		isFull: (): boolean => remaining() <= 0,
+		isUploading: (): boolean => upload.isPending,
 		uploadingCount,
-		removingId: remove.isPending ? (remove.variables?.id ?? null) : null,
+		removingId: (): string | null =>
+			remove.isPending ? (remove.variables?.id ?? null) : null,
 		isDragging,
 		inputId,
-		onInputChange: (event: ChangeEvent<HTMLInputElement>): void => {
-			send([...(event.target.files ?? [])]);
-			event.target.value = "";
+		onInputChange: (event): void => {
+			send([...(event.currentTarget.files ?? [])]);
+			event.currentTarget.value = "";
 		},
-		onDragOver: (event: DragEvent<HTMLElement>): void => {
+		onDragOver: (event): void => {
 			event.preventDefault();
 			setIsDragging(true);
 		},
-		onDragLeave: (): void => setIsDragging(false),
-		onDrop: (event: DragEvent<HTMLElement>): void => {
+		onDragLeave: (): void => {
+			setIsDragging(false);
+		},
+		onDrop: (event): void => {
 			event.preventDefault();
 			setIsDragging(false);
-			send([...event.dataTransfer.files]);
+			send([...(event.dataTransfer?.files ?? [])]);
 		},
 		onRemoveRequest: removal.request,
 		removal,

@@ -1,3 +1,5 @@
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import {
 	Breadcrumb,
 	BreadcrumbItem,
@@ -8,9 +10,8 @@ import {
 } from "@app/components/ui/breadcrumb";
 import { Stagger, StaggerItem } from "@app/components/motion/stagger";
 import { Button } from "@app/components/ui/button";
-import { Link, type LinkProps } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
-import type { FC, ReactElement, ReactNode } from "react";
+import { Link, type LinkProps } from "@tanstack/solid-router";
+import { ArrowLeft } from "@lucide/solid";
 import { PageTitle } from "#/routes/_authenticated/_components/page-title.tsx";
 
 type TFormPageProps = {
@@ -19,18 +20,18 @@ type TFormPageProps = {
 	backLabel?: string;
 	title: string;
 	description?: string;
-	meta?: ReactNode;
-	children: ReactNode;
+	meta?: JSX.Element;
+	children: JSX.Element;
 };
 
-export const FormPage: FC<TFormPageProps> = (props): ReactElement => (
-	<Stagger className="flex w-full flex-col gap-6">
+export const FormPage: Component<TFormPageProps> = (props): JSX.Element => (
+	<Stagger class="flex w-full flex-col gap-6">
 		<StaggerItem>
 			<Breadcrumb>
 				<BreadcrumbList>
 					<BreadcrumbItem>
-						<BreadcrumbLink asChild>
-							<Link to={props.parentTo}>{props.parentLabel}</Link>
+						<BreadcrumbLink as={Link} to={props.parentTo}>
+							{props.parentLabel}
 						</BreadcrumbLink>
 					</BreadcrumbItem>
 					<BreadcrumbSeparator />
@@ -40,19 +41,23 @@ export const FormPage: FC<TFormPageProps> = (props): ReactElement => (
 				</BreadcrumbList>
 			</Breadcrumb>
 		</StaggerItem>
-		<StaggerItem className="flex flex-col gap-2">
-			<div className="flex items-start justify-between gap-4">
-				<PageTitle info={props.description} className="text-2xl tracking-tight">
+		<StaggerItem class="flex flex-col gap-2">
+			<div class="flex items-start justify-between gap-4">
+				<PageTitle info={props.description} class="text-2xl tracking-tight">
 					{props.title}
 				</PageTitle>
-				{props.backLabel !== undefined && (
-					<Button variant="ghost" size="sm" className="group/back" asChild>
-						<Link to={props.parentTo}>
-							<ArrowLeft className="transition-transform group-hover/back:-translate-x-0.5" />
-							{props.backLabel}
-						</Link>
+				<Show when={props.backLabel}>
+					<Button
+						as={Link}
+						to={props.parentTo}
+						variant="ghost"
+						size="sm"
+						class="group/back"
+					>
+						<ArrowLeft class="transition-transform group-hover/back:-translate-x-0.5" />
+						{props.backLabel}
 					</Button>
-				)}
+				</Show>
 			</div>
 			{props.meta}
 		</StaggerItem>

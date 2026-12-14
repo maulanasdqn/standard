@@ -1,5 +1,7 @@
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { Guard } from "@app/components/guard/guard";
-import { Button } from "@app/components/ui/button";
+import { Button, buttonVariants } from "@app/components/ui/button";
 import {
 	Card,
 	CardContent,
@@ -14,9 +16,8 @@ import { Textarea } from "@app/components/ui/textarea";
 import { APP_MESSAGE, ROLE_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
 import type { TRoleDto } from "@app/schemas";
-import { Link } from "@tanstack/react-router";
-import { Pencil } from "lucide-react";
-import type { FC, ReactElement } from "react";
+import { Link } from "@tanstack/solid-router";
+import { Pencil } from "@lucide/solid";
 import { ConfirmDialog } from "#/routes/_authenticated/_components/confirm-dialog.tsx";
 import { PermissionChecklist } from "#/routes/_authenticated/roles/_components/permission-checklist.tsx";
 import { useRoleEditForm } from "#/routes/_authenticated/roles/_hooks/use-role-edit-form.ts";
@@ -27,9 +28,12 @@ type TRoleEditFormProps = {
 	editable: boolean;
 };
 
-export const RoleEditForm: FC<TRoleEditFormProps> = (props): ReactElement => {
-	const { form, onSubmit, confirm, isPending, isFixed, isReadOnly } =
-		useRoleEditForm(props.role, props.readOnly);
+export const RoleEditForm: Component<TRoleEditFormProps> = (
+	props,
+): JSX.Element => {
+	const { form, onSubmit, confirm, isPending } = useRoleEditForm(
+		() => props.role,
+	);
 
 	return (
 		<form onSubmit={onSubmit}>
@@ -39,93 +43,97 @@ export const RoleEditForm: FC<TRoleEditFormProps> = (props): ReactElement => {
 						{ROLE_MESSAGE.DETAILS_TITLE}
 					</CardHeading>
 				</CardHeader>
-				<CardContent className="flex flex-col gap-6">
-					{isFixed && (
-						<p className="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
+				<CardContent class="flex flex-col gap-6">
+					<Show when={props.role.fixed}>
+						<p class="rounded-lg border border-border bg-muted p-3 text-sm text-muted-foreground">
 							{ROLE_MESSAGE.FIXED}
 						</p>
-					)}
+					</Show>
 					<form.Field name="label">
-						{(field) => (
+						{(field): JSX.Element => (
 							<Field
-								id={field.name}
+								id={field().name}
 								label={ROLE_MESSAGE.FIELD_LABEL}
-								errors={field.state.meta.errors}
+								errors={field().state.meta.errors}
 							>
-								{(control): ReactElement => (
+								{(control): JSX.Element => (
 									<Input
 										{...control}
 										placeholder={ROLE_MESSAGE.LABEL_PLACEHOLDER}
-										value={field.state.value}
-										disabled={isReadOnly}
-										onBlur={field.handleBlur}
-										onChange={(event) => field.handleChange(event.target.value)}
+										value={field().state.value}
+										disabled={props.readOnly}
+										onBlur={() => field().handleBlur()}
+										onInput={(event) =>
+											field().handleChange(event.currentTarget.value)
+										}
 									/>
 								)}
 							</Field>
 						)}
 					</form.Field>
 					<form.Field name="description">
-						{(field) => (
+						{(field): JSX.Element => (
 							<Field
-								id={field.name}
+								id={field().name}
 								label={ROLE_MESSAGE.FIELD_DESCRIPTION}
-								errors={field.state.meta.errors}
+								errors={field().state.meta.errors}
 							>
-								{(control): ReactElement => (
+								{(control): JSX.Element => (
 									<Textarea
 										{...control}
 										placeholder={ROLE_MESSAGE.DESCRIPTION_PLACEHOLDER}
-										value={field.state.value ?? ""}
-										disabled={isReadOnly}
-										onBlur={field.handleBlur}
-										onChange={(event) => field.handleChange(event.target.value)}
+										value={field().state.value ?? ""}
+										disabled={props.readOnly}
+										onBlur={() => field().handleBlur()}
+										onInput={(event) =>
+											field().handleChange(event.currentTarget.value)
+										}
 									/>
 								)}
 							</Field>
 						)}
 					</form.Field>
 					<form.Field name="permissions">
-						{(field) => (
-							<div className="flex flex-col gap-2">
-								<span className="text-sm font-medium">
+						{(field): JSX.Element => (
+							<div class="flex flex-col gap-2">
+								<span class="text-sm font-medium">
 									{ROLE_MESSAGE.FIELD_PERMISSIONS}
 								</span>
 								<PermissionChecklist
-									value={field.state.value}
-									disabled={isReadOnly}
-									onChange={(next) => field.handleChange([...next])}
+									value={field().state.value}
+									disabled={props.readOnly}
+									onChange={(next) => field().handleChange([...next])}
 								/>
-								<FieldError errors={field.state.meta.errors} />
+								<FieldError errors={field().state.meta.errors} />
 							</div>
 						)}
 					</form.Field>
 				</CardContent>
-				<CardFooter className="justify-end gap-2 border-t pt-6">
-					<Button variant="outline" asChild>
-						<Link to="/roles">
-							{isReadOnly ? ROLE_MESSAGE.BACK_TO_ROLES : APP_MESSAGE.CANCEL}
-						</Link>
+				<CardFooter class="justify-end gap-2 border-t pt-6">
+					<Button as={Link} to="/roles" variant="outline">
+						{props.readOnly ? ROLE_MESSAGE.BACK_TO_ROLES : APP_MESSAGE.CANCEL}
 					</Button>
-					{isReadOnly && props.editable && (
+					<Show when={props.readOnly && props.editable}>
 						<Guard permissions={[PERMISSION.ROLE_UPDATE]}>
-							<Button asChild>
-								<Link to="/roles/$key/edit" params={{ key: props.role.key }}>
-									<Pencil />
-									{ROLE_MESSAGE.EDIT_ACTION}
-								</Link>
-							</Button>
+							<Link
+								to="/roles/$key/edit"
+								params={{ key: props.role.key }}
+								class={buttonVariants()}
+							>
+								<Pencil />
+								{ROLE_MESSAGE.EDIT_ACTION}
+							</Link>
 						</Guard>
-					)}
-					{!isReadOnly && (
-						<Button type="submit" pending={isPending}>
-							{isPending ? ROLE_MESSAGE.SAVING : ROLE_MESSAGE.SAVE_CHANGES}
+					</Show>
+					<Show when={!props.readOnly}>
+						<Button type="submit" pending={isPending()}>
+							{isPending() ? ROLE_MESSAGE.SAVING : ROLE_MESSAGE.SAVE_CHANGES}
 						</Button>
-					)}
+					</Show>
 				</CardFooter>
 			</Card>
 			<ConfirmDialog
-				open={confirm.open}
+				open={confirm.open()}
 				title={ROLE_MESSAGE.UPDATE_CONFIRM_TITLE}
 				description={ROLE_MESSAGE.UPDATE_CONFIRM_DESCRIPTION}
 				onOpenChange={confirm.onOpenChange}

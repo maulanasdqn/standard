@@ -1,4 +1,5 @@
 import { type TUser, userPasswordResetInputSchema } from "@app/schemas";
+import type { Accessor } from "solid-js";
 import type { z } from "zod";
 import {
 	type TConfirmedForm,
@@ -14,27 +15,25 @@ type TUserPasswordResetFormValues = z.input<typeof userPasswordResetFormSchema>;
 
 const DEFAULT_VALUES: TUserPasswordResetFormValues = { password: "" };
 
-type TUserPasswordResetForm = TConfirmedForm<
-	TUserPasswordResetFormValues,
-	typeof userPasswordResetFormSchema
-> & {
-	isPending: boolean;
+type TUserPasswordResetForm = TConfirmedForm<TUserPasswordResetFormValues> & {
+	isPending: Accessor<boolean>;
 };
 
 export const useUserPasswordResetForm = (
-	user: TUser,
+	user: Accessor<TUser>,
 ): TUserPasswordResetForm => {
-	const passwordReset = useUserPasswordReset();
+	const passwordReset = useUserPasswordReset(() => confirmed.form.reset());
 
-	const confirmed = useConfirmedForm({
-		defaultValues: DEFAULT_VALUES,
-		schema: userPasswordResetFormSchema,
-		run: (value, form): void =>
-			passwordReset.mutate(
-				{ id: user.id, password: value.password },
-				{ onSuccess: () => form.reset() },
-			),
-	});
+	const confirmed: TConfirmedForm<TUserPasswordResetFormValues> =
+		useConfirmedForm<TUserPasswordResetFormValues>({
+			defaultValues: DEFAULT_VALUES,
+			schema: userPasswordResetFormSchema,
+			run: (value): void =>
+				void passwordReset.mutate({
+					id: user().id,
+					password: value.password,
+				}),
+		});
 
-	return { ...confirmed, isPending: passwordReset.isPending };
+	return { ...confirmed, isPending: (): boolean => passwordReset.isPending };
 };

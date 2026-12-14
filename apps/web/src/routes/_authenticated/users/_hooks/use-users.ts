@@ -2,18 +2,18 @@ import type { TSearchControl } from "#/libs/forms/use-search-form.ts";
 import { USER_MESSAGE } from "@app/messages";
 import type { TUserListInput, TUserSort } from "@app/schemas";
 import { D } from "@mobily/ts-belt";
-import {
-	type UseMutationResult,
-	type UseSuspenseQueryOptions,
-	type UseSuspenseQueryResult,
-	useSuspenseQuery,
-} from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
+import type { UseMutationResult } from "@tanstack/solid-query";
+import { getRouteApi } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import { match } from "ts-pattern";
 import { useSession } from "#/libs/auth/use-session.ts";
 import { orpc } from "#/libs/orpc/client.ts";
 import { useProcedureMutation } from "#/libs/orpc/procedure-mutation.ts";
-import { suspenseQueryOptionsFor } from "#/libs/orpc/procedure-query.ts";
+import {
+	procedureQueryOptions,
+	type TProcedureQueryOptions,
+	useLoadedData,
+} from "#/libs/orpc/procedure-query.ts";
 import type {
 	TClientErrors,
 	TClientInputs,
@@ -36,31 +36,32 @@ export const userAndRoleKeys = (): readonly (readonly unknown[])[] => [
 
 export const userListOptions = (
 	input: TUserListInput,
-): UseSuspenseQueryOptions<TUserOut["list"], TUserErr["list"]> =>
-	suspenseQueryOptionsFor(orpc.user.list, input);
+): TProcedureQueryOptions<TUserOut["list"], TUserErr["list"]> =>
+	procedureQueryOptions(orpc.user.list, input);
 
 export const userGetOptions = (
 	id: string,
-): UseSuspenseQueryOptions<TUserOut["get"], TUserErr["get"]> =>
-	suspenseQueryOptionsFor(orpc.user.get, { id });
+): TProcedureQueryOptions<TUserOut["get"], TUserErr["get"]> =>
+	procedureQueryOptions(orpc.user.get, { id });
 
-export const useUserList = (): UseSuspenseQueryResult<
-	TUserOut["list"],
-	TUserErr["list"]
-> =>
-	useSuspenseQuery(userListOptions(withInstantRange(listRouteApi.useSearch())));
+export const useUserList = (): Accessor<TUserOut["list"]> => {
+	const search = listRouteApi.useSearch();
 
-export const useUserGet = (): UseSuspenseQueryResult<
-	TUserOut["get"],
-	TUserErr["get"]
-> => useSuspenseQuery(userGetOptions(editRouteApi.useParams().userId));
+	return useLoadedData(() => userListOptions(withInstantRange(search())));
+};
+
+export const useUserGet = (): Accessor<TUserOut["get"]> => {
+	const params = editRouteApi.useParams();
+
+	return useLoadedData(() => userGetOptions(params().userId));
+};
 
 export const useUserSearch = (): TSearchControl => {
 	const navigate = listRouteApi.useNavigate();
-	const { search } = listRouteApi.useSearch();
+	const search = listRouteApi.useSearch();
 
 	return {
-		value: search ?? "",
+		value: (): string => search().search ?? "",
 		onChange: (next: string): void => {
 			const value = match(next)
 				.with("", () => undefined)
@@ -81,10 +82,12 @@ export const useUserListChange = (): TListChange<TUserSort> => {
 
 export const useIsSelf = (): ((id: string) => boolean) => {
 	const session = useSession();
-	return (id: string): boolean => session?.user.id === id;
+	return (id: string): boolean => session()?.user.id === id;
 };
 
-export const useUserCreate = (): UseMutationResult<
+export const useUserCreate = (
+	onDone: () => void,
+): UseMutationResult<
 	TUserOut["create"],
 	TUserErr["create"],
 	TUserIn["create"]
@@ -92,9 +95,12 @@ export const useUserCreate = (): UseMutationResult<
 	useProcedureMutation(orpc.user.create, {
 		message: USER_MESSAGE.CREATED,
 		invalidates: userAndRoleKeys(),
+		onDone,
 	});
 
-export const useUserUpdate = (): UseMutationResult<
+export const useUserUpdate = (
+	onDone: () => void,
+): UseMutationResult<
 	TUserOut["update"],
 	TUserErr["update"],
 	TUserIn["update"]
@@ -102,9 +108,12 @@ export const useUserUpdate = (): UseMutationResult<
 	useProcedureMutation(orpc.user.update, {
 		message: USER_MESSAGE.UPDATED,
 		invalidates: userAndRoleKeys(),
+		onDone,
 	});
 
-export const useUserPasswordReset = (): UseMutationResult<
+export const useUserPasswordReset = (
+	onDone: () => void,
+): UseMutationResult<
 	TUserOut["resetPassword"],
 	TUserErr["resetPassword"],
 	TUserIn["resetPassword"]
@@ -112,6 +121,7 @@ export const useUserPasswordReset = (): UseMutationResult<
 	useProcedureMutation(orpc.user.resetPassword, {
 		message: USER_MESSAGE.PASSWORD_RESET,
 		invalidates: [],
+		onDone,
 	});
 
 export const useUserDelete = (): UseMutationResult<

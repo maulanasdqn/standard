@@ -1,3 +1,5 @@
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { Badge } from "@app/components/ui/badge";
 import {
 	Card,
@@ -7,15 +9,14 @@ import {
 } from "@app/components/ui/card";
 import { DASHBOARD_MESSAGE, HEALTH_MESSAGE } from "@app/messages";
 import { MOTION_PULSE } from "@app/components/motion/motion-tokens";
-import { motion } from "motion/react";
-import type { FC, ReactElement } from "react";
+import { motion } from "@app/solid/motion";
 import { match } from "ts-pattern";
 import { ApiVersionValue } from "#/routes/health/_components/api-version-value.tsx";
 import {
 	HEALTH_VIEW_STATUS,
 	type THealthViewStatus,
 } from "#/routes/health/_constants/status.ts";
-import type { TDashboardHealth } from "#/routes/_authenticated/dashboard/_hooks/use-dashboard.ts";
+import type { THealthState } from "#/routes/health/_hooks/use-health.ts";
 
 const statusLabel = (status: THealthViewStatus): string =>
 	match(status)
@@ -37,37 +38,37 @@ const statusDotClass = (status: THealthViewStatus): string =>
 		.exhaustive();
 
 type THealthCardProps = {
-	health: TDashboardHealth;
+	health: THealthState;
 };
 
-export const HealthCard: FC<THealthCardProps> = (props): ReactElement => (
+export const HealthCard: Component<THealthCardProps> = (props): JSX.Element => (
 	<Card>
-		<CardHeader className="flex flex-row items-center justify-between pb-2">
-			<CardTitle className="text-sm font-medium text-muted-foreground">
+		<CardHeader class="flex flex-row items-center justify-between pb-2">
+			<CardTitle class="text-sm font-medium text-muted-foreground">
 				{DASHBOARD_MESSAGE.SYSTEM_HEALTH}
 			</CardTitle>
 			<Badge variant={statusVariant(props.health.status)}>
-				<span className="relative mr-1.5 inline-flex size-2">
-					{props.health.status === HEALTH_VIEW_STATUS.OK && (
+				<span class="relative mr-1.5 inline-flex size-2">
+					<Show when={props.health.status === HEALTH_VIEW_STATUS.OK}>
 						<motion.span
-							className={`absolute inset-0 rounded-full ${statusDotClass(props.health.status)}`}
+							class={`absolute inset-0 rounded-full ${statusDotClass(props.health.status)}`}
 							animate={{ scale: [1, 2.4], opacity: [0.7, 0] }}
 							transition={MOTION_PULSE}
 						/>
-					)}
+					</Show>
 					<span
-						className={`relative inline-block size-2 rounded-full ${statusDotClass(props.health.status)}`}
+						class={`relative inline-block size-2 rounded-full ${statusDotClass(props.health.status)}`}
 					/>
 				</span>
 				{statusLabel(props.health.status)}
 			</Badge>
 		</CardHeader>
 		<CardContent>
-			<dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-				<dt className="text-muted-foreground">{HEALTH_MESSAGE.WEB_VERSION}</dt>
-				<dd className="font-mono text-xs">{props.health.webVersion}</dd>
-				<dt className="text-muted-foreground">{HEALTH_MESSAGE.API_VERSION}</dt>
-				<dd className="font-mono text-xs">
+			<dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+				<dt class="text-muted-foreground">{HEALTH_MESSAGE.WEB_VERSION}</dt>
+				<dd class="font-mono text-xs">{props.health.webVersion}</dd>
+				<dt class="text-muted-foreground">{HEALTH_MESSAGE.API_VERSION}</dt>
+				<dd class="font-mono text-xs">
 					<ApiVersionValue
 						status={props.health.status}
 						version={props.health.apiVersion}

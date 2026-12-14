@@ -1,93 +1,93 @@
-import type * as React from "react";
-import type { FC, ReactElement } from "react";
+import type { ComponentProps, JSX } from "@solidjs/web";
+import { type Component, omit } from "solid-js";
 import { cn } from "../lib/utils.ts";
 
-const Card: FC<React.ComponentProps<"div">> = (props): ReactElement => {
-	const { className, ...rest } = props;
+const Card: Component<ComponentProps<"div">> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="card"
-			className={cn(
+			class={cn(
 				"flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
-				className,
+				props.class,
 			)}
 			{...rest}
 		/>
 	);
 };
 
-const CardHeader: FC<React.ComponentProps<"div">> = (props): ReactElement => {
-	const { className, ...rest } = props;
+const CardHeader: Component<ComponentProps<"div">> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="card-header"
-			className={cn(
+			class={cn(
 				"@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
-				className,
+				props.class,
 			)}
 			{...rest}
 		/>
 	);
 };
 
-const CardTitle: FC<React.ComponentProps<"div">> = (props): ReactElement => {
-	const { className, ...rest } = props;
+const CardTitle: Component<ComponentProps<"div">> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="card-title"
-			className={cn("leading-none font-semibold", className)}
+			class={cn("leading-none font-semibold", props.class)}
 			{...rest}
 		/>
 	);
 };
 
-const CardDescription: FC<React.ComponentProps<"div">> = (
+const CardDescription: Component<ComponentProps<"div">> = (
 	props,
-): ReactElement => {
-	const { className, ...rest } = props;
+): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="card-description"
-			className={cn("text-sm text-muted-foreground", className)}
+			class={cn("text-sm text-muted-foreground", props.class)}
 			{...rest}
 		/>
 	);
 };
 
-const CardAction: FC<React.ComponentProps<"div">> = (props): ReactElement => {
-	const { className, ...rest } = props;
+const CardAction: Component<ComponentProps<"div">> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="card-action"
-			className={cn(
+			class={cn(
 				"col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-				className,
+				props.class,
 			)}
 			{...rest}
 		/>
 	);
 };
 
-const CardContent: FC<React.ComponentProps<"div">> = (props): ReactElement => {
-	const { className, ...rest } = props;
+const CardContent: Component<ComponentProps<"div">> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
-		<div data-slot="card-content" className={cn("px-6", className)} {...rest} />
+		<div data-slot="card-content" class={cn("px-6", props.class)} {...rest} />
 	);
 };
 
-const CardFooter: FC<React.ComponentProps<"div">> = (props): ReactElement => {
-	const { className, ...rest } = props;
+const CardFooter: Component<ComponentProps<"div">> = (props): JSX.Element => {
+	const rest = omit(props, "class");
 
 	return (
 		<div
 			data-slot="card-footer"
-			className={cn("flex items-center px-6 [.border-t]:pt-6", className)}
+			class={cn("flex items-center px-6 [.border-t]:pt-6", props.class)}
 			{...rest}
 		/>
 	);

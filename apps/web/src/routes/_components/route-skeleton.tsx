@@ -1,11 +1,14 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { PageSkeleton } from "@app/components/skeleton/page-skeleton";
 import { APP_MESSAGE } from "@app/messages";
-import type { FC, ReactElement, ReactNode } from "react";
 
 type TRouteSkeletonProps = {
-	children: ReactNode;
+	children: JSX.Element;
 };
 
-export const RouteSkeleton: FC<TRouteSkeletonProps> = (props): ReactElement => (
+export const RouteSkeleton: Component<TRouteSkeletonProps> = (
+	props,
+): JSX.Element => (
 	<PageSkeleton label={APP_MESSAGE.LOADING}>{props.children}</PageSkeleton>
 );

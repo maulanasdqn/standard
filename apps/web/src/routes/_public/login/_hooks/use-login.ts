@@ -1,18 +1,14 @@
 import { AUTH_MESSAGE } from "@app/messages";
 import { loginInputSchema, type TLoginInput } from "@app/schemas";
-import { useForm } from "@tanstack/react-form";
-import { getRouteApi, useNavigate } from "@tanstack/react-router";
-import { useSelector } from "@tanstack/react-store";
-import type { FormEvent } from "react";
+import { createForm } from "@app/solid/form";
+import { getRouteApi, useNavigate } from "@tanstack/solid-router";
+import { useSelector } from "@tanstack/solid-store";
+import type { Accessor } from "solid-js";
 import { match, P } from "ts-pattern";
 import { signInErrorMessage } from "#/libs/auth/auth-error.ts";
 import { isTwoFactorPending } from "#/libs/auth/two-factor.ts";
 import { verificationResendIfNeeded } from "#/libs/auth/verification-resend.ts";
-import type {
-	TFormHook,
-	TFormValidator,
-	TValidatedForm,
-} from "#/libs/forms/form-hook.ts";
+import { formSubmitHandler, type TFormHook } from "#/libs/forms/form-hook.ts";
 import { authClient } from "#/libs/auth/client.ts";
 import { returnToResolve } from "#/libs/auth/return-to.ts";
 import { SESSION_REACH } from "#/libs/auth/session-reach.ts";
@@ -23,29 +19,23 @@ const DEFAULT_VALUES: TLoginInput = { email: "", password: "" };
 
 const loginRouteApi = getRouteApi("/_public/login/");
 
-type TLoginForm = TFormHook<
-	TValidatedForm<
-		TLoginInput,
-		TFormValidator<TLoginInput>,
-		typeof loginInputSchema,
-		typeof loginInputSchema
-	>
-> & {
-	serverError: string | null;
+type TLoginForm = TFormHook<TLoginInput> & {
+	serverError: Accessor<string | null>;
 };
 
 export const useLoginForm = (): TLoginForm => {
 	const navigate = useNavigate();
-	const { redirect } = loginRouteApi.useSearch();
+	const search = loginRouteApi.useSearch();
 	const serverError = useSelector(loginError.store);
 
-	const form = useForm({
+	const form = createForm<TLoginInput>(() => ({
 		defaultValues: DEFAULT_VALUES,
 		validators: {
 			onBlur: loginInputSchema,
 			onSubmit: loginInputSchema,
 		},
 		onSubmit: async ({ value }) => {
+			const { redirect } = search();
 			loginError.clear();
 			const { data, error: signInError } = await authClient.signIn.email(value);
 
@@ -72,12 +62,7 @@ export const useLoginForm = (): TLoginForm => {
 					loginError.set(signInErrorMessage(found ?? {}));
 				});
 		},
-	});
+	}));
 
-	const onSubmit = (event: FormEvent): void => {
-		event.preventDefault();
-		void form.handleSubmit();
-	};
-
-	return { form, serverError, onSubmit };
+	return { form, serverError, onSubmit: formSubmitHandler(form) };
 };

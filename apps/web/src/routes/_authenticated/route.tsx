@@ -4,8 +4,9 @@ import {
 	SidebarProvider,
 	SidebarTrigger,
 } from "@app/components/ui/sidebar";
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import { createFileRoute, Outlet, redirect } from "@tanstack/solid-router";
+import type { Component } from "solid-js";
 import { match, P } from "ts-pattern";
 import { EServerUnreachable } from "#/libs/auth/server-unreachable.ts";
 import { SESSION_REACH } from "#/libs/auth/session-reach.ts";
@@ -13,17 +14,17 @@ import { AppSidebar } from "#/routes/_authenticated/_components/app-sidebar.tsx"
 import { RouteProgress } from "#/routes/_components/route-progress.tsx";
 import { PageTransition } from "#/routes/_components/page-transition.tsx";
 
-const AuthenticatedLayout: FC = (): ReactElement => (
+const AuthenticatedLayout: Component = (): JSX.Element => (
 	<SidebarProvider>
 		<AppSidebar />
 		<SidebarInset>
-			<header className="relative flex h-16 shrink-0 items-center gap-2 border-b px-4">
-				<SidebarTrigger className="-ml-1" />
-				<Separator orientation="vertical" className="mr-2 !h-4" />
+			<header class="relative flex h-16 shrink-0 items-center gap-2 border-b px-4">
+				<SidebarTrigger class="-ml-1" />
+				<Separator orientation="vertical" class="mr-2 !h-4" />
 				<RouteProgress />
 			</header>
-			<div className="min-w-0 flex-1 overflow-y-auto p-6">
-				<div className="mx-auto w-full max-w-7xl">
+			<div class="min-w-0 flex-1 overflow-y-auto p-6">
+				<div class="mx-auto w-full max-w-7xl">
 					<PageTransition>
 						<Outlet />
 					</PageTransition>

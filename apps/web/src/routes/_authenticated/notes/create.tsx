@@ -1,14 +1,15 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { checkRoutePermissions } from "#/libs/auth/route-guard.ts";
 import { NOTE_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
-import { createFileRoute } from "@tanstack/react-router";
-import type { FC, ReactElement } from "react";
+import { createFileRoute } from "@tanstack/solid-router";
 import { NoteCreateForm } from "#/routes/_authenticated/notes/_components/note-create-form.tsx";
 import { FormPage } from "#/routes/_authenticated/_components/form-page.tsx";
 import { FormPageSkeleton } from "#/routes/_components/form-page-skeleton.tsx";
 import { FormSkeleton } from "@app/components/skeleton/form-skeleton";
 
-const NoteCreatePage: FC = (): ReactElement => (
+const NoteCreatePage: Component = (): JSX.Element => (
 	<FormPage
 		parentLabel={NOTE_MESSAGE.TITLE}
 		parentTo="/notes"
@@ -19,7 +20,7 @@ const NoteCreatePage: FC = (): ReactElement => (
 	</FormPage>
 );
 
-const NoteCreatePending: FC = (): ReactElement => (
+const NoteCreatePending: Component = (): JSX.Element => (
 	<FormPageSkeleton>
 		<FormSkeleton fields={1} textArea />
 	</FormPageSkeleton>

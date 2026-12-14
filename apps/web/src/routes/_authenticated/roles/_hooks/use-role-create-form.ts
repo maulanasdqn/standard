@@ -1,6 +1,7 @@
 import { roleCreateInputSchema } from "@app/schemas";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/solid-router";
 import { D } from "@mobily/ts-belt";
+import type { Accessor } from "solid-js";
 import { match } from "ts-pattern";
 import type { z } from "zod";
 import {
@@ -24,25 +25,19 @@ const payloadBuild = (value: TRoleCreateFormValues): TRoleCreateFormValues =>
 		.with("", () => D.deleteKey(value, "description"))
 		.otherwise(() => value);
 
-type TRoleCreateForm = TConfirmedForm<
-	TRoleCreateFormValues,
-	typeof roleCreateInputSchema
-> & {
-	isPending: boolean;
+type TRoleCreateForm = TConfirmedForm<TRoleCreateFormValues> & {
+	isPending: Accessor<boolean>;
 	onLabelChange: (label: string) => void;
 };
 
 export const useRoleCreateForm = (): TRoleCreateForm => {
-	const roleCreate = useRoleCreate();
 	const navigate = useNavigate();
+	const roleCreate = useRoleCreate(() => void navigate({ to: "/roles" }));
 
-	const confirmed = useConfirmedForm({
+	const confirmed = useConfirmedForm<TRoleCreateFormValues>({
 		defaultValues: DEFAULT_VALUES,
 		schema: roleCreateInputSchema,
-		run: (value): void =>
-			roleCreate.mutate(payloadBuild(value), {
-				onSuccess: () => void navigate({ to: "/roles" }),
-			}),
+		run: (value): void => void roleCreate.mutate(payloadBuild(value)),
 	});
 
 	const { form } = confirmed;
@@ -54,7 +49,7 @@ export const useRoleCreateForm = (): TRoleCreateForm => {
 
 	return {
 		...confirmed,
-		isPending: roleCreate.isPending,
+		isPending: (): boolean => roleCreate.isPending,
 		onLabelChange,
 	};
 };

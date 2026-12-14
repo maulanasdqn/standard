@@ -1,18 +1,19 @@
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { cn } from "@app/components/lib/utils";
 import { InfoTooltip } from "@app/components/ui/info-tooltip";
-import type { FC, ReactElement, ReactNode } from "react";
 
 type TPageTitleProps = {
-	info?: ReactNode;
-	className?: string;
-	children: ReactNode;
+	info?: JSX.Element;
+	class?: string;
+	children: JSX.Element;
 };
 
-export const PageTitle: FC<TPageTitleProps> = (props): ReactElement => (
-	<div className="flex items-center gap-2">
-		<h1 className={cn("text-xl font-semibold", props.className)}>
-			{props.children}
-		</h1>
-		{props.info !== undefined && <InfoTooltip content={props.info} />}
+export const PageTitle: Component<TPageTitleProps> = (props): JSX.Element => (
+	<div class="flex items-center gap-2">
+		<h1 class={cn("text-xl font-semibold", props.class)}>{props.children}</h1>
+		<Show when={props.info}>
+			<InfoTooltip content={props.info} />
+		</Show>
 	</div>
 );

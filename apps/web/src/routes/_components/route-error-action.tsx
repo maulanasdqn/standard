@@ -1,7 +1,8 @@
 import { Button } from "@app/components/ui/button";
 import { ERROR_MESSAGE } from "@app/messages";
-import { Link, useRouter, useRouterState } from "@tanstack/react-router";
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import { Link, useRouter, useRouterState } from "@tanstack/solid-router";
+import type { Component } from "solid-js";
 import { match } from "ts-pattern";
 import { listPathOf } from "#/libs/navigation/list-path.ts";
 import {
@@ -13,42 +14,45 @@ type TRouteErrorActionProps = {
 	kind: TRouteErrorKind;
 };
 
-const RetryButton: FC = (): ReactElement => {
+const RetryButton: Component = (): JSX.Element => {
 	const router = useRouter();
-	const isRetrying = useRouterState({ select: (state) => state.isLoading });
-
-	return (
-		<Button onClick={() => void router.invalidate()} pending={isRetrying}>
-			{match(isRetrying)
-				.with(true, () => ERROR_MESSAGE.RETRYING)
-				.otherwise(() => ERROR_MESSAGE.RETRY)}
-		</Button>
-	);
-};
-
-const BackToListButton: FC = (): ReactElement => {
-	const listPath = useRouterState({
-		select: (state) => listPathOf(state.location.pathname),
+	const isRetrying = useRouterState({
+		select: (state): boolean => state.isLoading,
 	});
 
 	return (
-		<Button asChild>
-			<Link to={listPath}>{ERROR_MESSAGE.BACK_TO_LIST}</Link>
+		<Button onClick={() => void router.invalidate()} pending={isRetrying()}>
+			{isRetrying() ? ERROR_MESSAGE.RETRYING : ERROR_MESSAGE.RETRY}
 		</Button>
 	);
 };
 
-export const RouteErrorAction: FC<TRouteErrorActionProps> = (
+const BackToListButton: Component = (): JSX.Element => {
+	const listPath = useRouterState({
+		select: (state): string => listPathOf(state.location.pathname),
+	});
+
+	return (
+		<Button as={Link} to={listPath()}>
+			{ERROR_MESSAGE.BACK_TO_LIST}
+		</Button>
+	);
+};
+
+export const RouteErrorAction: Component<TRouteErrorActionProps> = (
 	props,
-): ReactElement =>
-	match(props.kind)
-		.with(ROUTE_ERROR_KIND.FORBIDDEN, () => (
-			<Button asChild>
-				<Link to="/">{ERROR_MESSAGE.GO_HOME}</Link>
-			</Button>
-		))
-		.with(ROUTE_ERROR_KIND.RECORD_MISSING, () => <BackToListButton />)
-		.with(ROUTE_ERROR_KIND.UNREACHABLE, ROUTE_ERROR_KIND.UNEXPECTED, () => (
-			<RetryButton />
-		))
-		.exhaustive();
+): JSX.Element => (
+	<>
+		{match(props.kind)
+			.with(ROUTE_ERROR_KIND.FORBIDDEN, () => (
+				<Button as={Link} to="/">
+					{ERROR_MESSAGE.GO_HOME}
+				</Button>
+			))
+			.with(ROUTE_ERROR_KIND.RECORD_MISSING, () => <BackToListButton />)
+			.with(ROUTE_ERROR_KIND.UNREACHABLE, ROUTE_ERROR_KIND.UNEXPECTED, () => (
+				<RetryButton />
+			))
+			.exhaustive()}
+	</>
+);

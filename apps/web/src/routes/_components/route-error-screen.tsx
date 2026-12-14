@@ -1,6 +1,7 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Stagger, StaggerItem } from "@app/components/motion/stagger";
-import type { ErrorComponentProps } from "@tanstack/react-router";
-import type { FC, ReactElement } from "react";
+import type { ErrorComponentProps } from "@tanstack/solid-router";
 import { match } from "ts-pattern";
 import { isForbidden } from "#/libs/auth/forbidden.ts";
 import { isServerUnreachable } from "#/libs/auth/server-unreachable.ts";
@@ -9,6 +10,7 @@ import { RouteErrorAction } from "#/routes/_components/route-error-action.tsx";
 import {
 	ROUTE_ERROR_COPY,
 	ROUTE_ERROR_KIND,
+	type TRouteErrorCopy,
 	type TRouteErrorKind,
 } from "#/routes/_constants/route-error.ts";
 
@@ -21,35 +23,35 @@ const routeErrorKind = (error: unknown): TRouteErrorKind =>
 		.when(isServerUnreachable, () => ROUTE_ERROR_KIND.UNREACHABLE)
 		.otherwise(() => ROUTE_ERROR_KIND.UNEXPECTED);
 
-export const RouteErrorScreen: FC<ErrorComponentProps> = (
+export const RouteErrorScreen: Component<ErrorComponentProps> = (
 	props,
-): ReactElement => {
-	const kind = routeErrorKind(props.error);
-	const copy = ROUTE_ERROR_COPY[kind];
+): JSX.Element => {
+	const kind = (): TRouteErrorKind => routeErrorKind(props.error);
+	const copy = (): TRouteErrorCopy => ROUTE_ERROR_COPY[kind()];
 
 	return (
 		<section
 			aria-labelledby={ERROR_TITLE_ID}
-			className="flex min-h-dvh flex-col items-center justify-center p-6 text-center"
+			class="flex min-h-dvh flex-col items-center justify-center p-6 text-center"
 		>
-			<Stagger className="flex flex-col items-center gap-4">
+			<Stagger class="flex flex-col items-center gap-4">
 				<StaggerItem>
-					<h1 id={ERROR_TITLE_ID} className="text-2xl font-bold uppercase">
-						{copy.title}
+					<h1 id={ERROR_TITLE_ID} class="text-2xl font-bold uppercase">
+						{copy().title}
 					</h1>
 				</StaggerItem>
 				<StaggerItem>
-					<p role="alert" className="max-w-prose text-sm font-light">
-						{copy.body}
+					<p role="alert" class="max-w-prose text-sm font-light">
+						{copy().body}
 					</p>
 				</StaggerItem>
 				<StaggerItem>
-					<p className="max-w-prose text-sm font-light text-muted-foreground">
-						{copy.next}
+					<p class="max-w-prose text-sm font-light text-muted-foreground">
+						{copy().next}
 					</p>
 				</StaggerItem>
 				<StaggerItem>
-					<RouteErrorAction kind={kind} />
+					<RouteErrorAction kind={kind()} />
 				</StaggerItem>
 			</Stagger>
 		</section>

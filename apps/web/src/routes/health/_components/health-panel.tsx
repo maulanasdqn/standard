@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { HEALTH_MESSAGE } from "@app/messages";
-import type { FC, ReactElement } from "react";
 import { match } from "ts-pattern";
 import { ApiVersionValue } from "#/routes/health/_components/api-version-value.tsx";
 import {
@@ -22,15 +23,13 @@ const statusClassName = (status: THealthViewStatus): string =>
 		.with(HEALTH_VIEW_STATUS.DEGRADED, () => "text-red-600")
 		.exhaustive();
 
-export const HealthPanel: FC<THealthState> = (props): ReactElement => (
-	<dl className="grid grid-cols-[8rem_1fr] gap-2 text-sm">
-		<dt className="text-muted-foreground">{HEALTH_MESSAGE.STATUS}</dt>
-		<dd className={statusClassName(props.status)}>
-			{statusLabel(props.status)}
-		</dd>
-		<dt className="text-muted-foreground">{HEALTH_MESSAGE.WEB_VERSION}</dt>
+export const HealthPanel: Component<THealthState> = (props): JSX.Element => (
+	<dl class="grid grid-cols-[8rem_1fr] gap-2 text-sm">
+		<dt class="text-muted-foreground">{HEALTH_MESSAGE.STATUS}</dt>
+		<dd class={statusClassName(props.status)}>{statusLabel(props.status)}</dd>
+		<dt class="text-muted-foreground">{HEALTH_MESSAGE.WEB_VERSION}</dt>
 		<dd>{props.webVersion}</dd>
-		<dt className="text-muted-foreground">{HEALTH_MESSAGE.API_VERSION}</dt>
+		<dt class="text-muted-foreground">{HEALTH_MESSAGE.API_VERSION}</dt>
 		<dd>
 			<ApiVersionValue status={props.status} version={props.apiVersion} />
 		</dd>

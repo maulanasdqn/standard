@@ -1,26 +1,21 @@
 import { AUTH_MESSAGE } from "@app/messages";
 import { profileUpdateInputSchema } from "@app/schemas";
-import { useForm } from "@tanstack/react-form";
-import type { FormEvent } from "react";
-import { toast } from "sonner";
+import { createForm } from "@app/solid/form";
+import { toast } from "solid-sonner";
 import { match, P } from "ts-pattern";
 import type { z } from "zod";
 import { authClient } from "#/libs/auth/client.ts";
 import { sessionRefresh } from "#/libs/auth/session.ts";
 import { useSession } from "#/libs/auth/use-session.ts";
-import type { TFormHook, TSchemaForm } from "#/libs/forms/form-hook.ts";
+import { formSubmitHandler, type TFormHook } from "#/libs/forms/form-hook.ts";
 
 type TProfileValues = z.input<typeof profileUpdateInputSchema>;
 
-export type TProfileForm = TFormHook<
-	TSchemaForm<TProfileValues, typeof profileUpdateInputSchema>
->;
-
-export const useProfileForm = (): TProfileForm => {
+export const useProfileForm = (): TFormHook<TProfileValues> => {
 	const session = useSession();
 
-	const form = useForm({
-		defaultValues: { name: session?.user.name ?? "" },
+	const form = createForm<TProfileValues>(() => ({
+		defaultValues: { name: session()?.user.name ?? "" },
 		validators: {
 			onBlur: profileUpdateInputSchema,
 			onSubmit: profileUpdateInputSchema,
@@ -39,12 +34,7 @@ export const useProfileForm = (): TProfileForm => {
 					toast.error(AUTH_MESSAGE.PROFILE_SAVE_FAILED);
 				});
 		},
-	});
+	}));
 
-	const onSubmit = (event: FormEvent): void => {
-		event.preventDefault();
-		void form.handleSubmit();
-	};
-
-	return { form, onSubmit };
+	return { form, onSubmit: formSubmitHandler(form) };
 };

@@ -1,14 +1,14 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Field } from "@app/components/ui/field";
 import {
 	Select,
 	SelectContent,
-	SelectItem,
 	SelectTrigger,
-	SelectValue,
+	type TSelectOption,
 } from "@app/components/ui/select";
 import { TABLE_MESSAGE } from "@app/messages";
 import { A } from "@mobily/ts-belt";
-import type { FC, ReactElement } from "react";
 
 const ANY_VALUE = "__any__";
 
@@ -25,26 +25,23 @@ type TFilterSelectProps = {
 	onChange: (value: string | undefined) => void;
 };
 
-export const FilterSelect: FC<TFilterSelectProps> = (props): ReactElement => (
+const withAny = (options: readonly TFilterOption[]): readonly TSelectOption[] =>
+	A.prepend(options, { value: ANY_VALUE, label: TABLE_MESSAGE.FILTER_ANY });
+
+export const FilterSelect: Component<TFilterSelectProps> = (
+	props,
+): JSX.Element => (
 	<Field id={props.id} label={props.label}>
-		{(control): ReactElement => (
+		{(control): JSX.Element => (
 			<Select
+				options={withAny(props.options)}
 				value={props.value ?? ANY_VALUE}
-				onValueChange={(value) =>
+				onChange={(value) =>
 					props.onChange(value === ANY_VALUE ? undefined : value)
 				}
 			>
-				<SelectTrigger {...control} className="w-full">
-					<SelectValue />
-				</SelectTrigger>
-				<SelectContent>
-					<SelectItem value={ANY_VALUE}>{TABLE_MESSAGE.FILTER_ANY}</SelectItem>
-					{A.map(props.options, (option) => (
-						<SelectItem key={option.value} value={option.value}>
-							{option.label}
-						</SelectItem>
-					))}
-				</SelectContent>
+				<SelectTrigger {...control} class="w-full" />
+				<SelectContent />
 			</Select>
 		)}
 	</Field>

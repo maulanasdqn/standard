@@ -5,17 +5,17 @@ import type {
 	TNewsletterSubscriberListInput,
 } from "@app/schemas";
 import { D } from "@mobily/ts-belt";
-import {
-	type UseMutationResult,
-	type UseSuspenseQueryOptions,
-	type UseSuspenseQueryResult,
-	useSuspenseQuery,
-} from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
+import type { UseMutationResult } from "@tanstack/solid-query";
+import { getRouteApi } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import { match } from "ts-pattern";
 import { orpc } from "#/libs/orpc/client.ts";
 import { useProcedureMutation } from "#/libs/orpc/procedure-mutation.ts";
-import { suspenseQueryOptionsFor } from "#/libs/orpc/procedure-query.ts";
+import {
+	procedureQueryOptions,
+	type TProcedureQueryOptions,
+	useLoadedData,
+} from "#/libs/orpc/procedure-query.ts";
 import type {
 	TClientErrors,
 	TClientInputs,
@@ -31,20 +31,21 @@ const listRouteApi = getRouteApi("/_authenticated/subscribers/");
 
 export const subscriberListOptions = (
 	input: TNewsletterSubscriberListInput,
-): UseSuspenseQueryOptions<TNewsletterOut["list"], TNewsletterErr["list"]> =>
-	suspenseQueryOptionsFor(orpc.newsletter.list, input);
+): TProcedureQueryOptions<TNewsletterOut["list"], TNewsletterErr["list"]> =>
+	procedureQueryOptions(orpc.newsletter.list, input);
 
-export const useSubscriberList = (): UseSuspenseQueryResult<
-	TNewsletterOut["list"],
-	TNewsletterErr["list"]
-> => useSuspenseQuery(subscriberListOptions(listRouteApi.useSearch()));
+export const useSubscriberList = (): Accessor<TNewsletterOut["list"]> => {
+	const search = listRouteApi.useSearch();
+
+	return useLoadedData(() => subscriberListOptions(search()));
+};
 
 export const useSubscriberSearch = (): TSearchControl => {
 	const navigate = listRouteApi.useNavigate();
-	const { search } = listRouteApi.useSearch();
+	const search = listRouteApi.useSearch();
 
 	return {
-		value: search ?? "",
+		value: (): string => search().search ?? "",
 		onChange: (next: string): void => {
 			const value = match(next)
 				.with("", () => undefined)

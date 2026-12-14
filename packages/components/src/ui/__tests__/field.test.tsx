@@ -1,5 +1,6 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import type { ReactElement } from "react";
+import { cleanup, render, screen } from "@solidjs/testing-library";
+import type { JSX } from "@solidjs/web";
+import { createSignal, flush } from "solid-js";
 import { afterEach, describe, expect, it } from "vitest";
 import { UI_MESSAGE } from "../../lib/messages.ts";
 import {
@@ -7,6 +8,7 @@ import {
 	fieldControlProps,
 	fieldDescriptionId,
 	fieldErrorId,
+	fieldLabelId,
 } from "../field.tsx";
 import { Input } from "../input.tsx";
 
@@ -19,25 +21,28 @@ const ERROR = "Name is required";
 const ATTRIBUTE = {
 	DESCRIBED_BY: "aria-describedby",
 	INVALID: "aria-invalid",
+	LABELLED_BY: "aria-labelledby",
 } as const;
 
-const renderField = (
-	extra: Partial<{
-		description: string;
-		info: string;
-		errors: readonly unknown[];
-	}>,
-): void => {
+type TFieldExtra = {
+	description?: string;
+	info?: string;
+	errors?: readonly unknown[];
+};
+
+const renderField = (extra: () => TFieldExtra): void => {
 	render(
-		<Field
-			id={FIELD_ID}
-			label={LABEL}
-			description={extra.description}
-			info={extra.info}
-			errors={extra.errors}
-		>
-			{(control): ReactElement => <Input {...control} />}
-		</Field>,
+		(): JSX.Element => (
+			<Field
+				id={FIELD_ID}
+				label={LABEL}
+				description={extra().description}
+				info={extra().info}
+				errors={extra().errors}
+			>
+				{(control): JSX.Element => <Input {...control} />}
+			</Field>
+		),
 	);
 };
 
@@ -45,16 +50,15 @@ describe("Field", () => {
 	afterEach(cleanup);
 
 	it("associates the label with the control", (): void => {
-		renderField({});
+		renderField(() => ({}));
 
-		expect(screen.getByLabelText(LABEL).id).toBe(FIELD_ID);
-		expect(screen.getByLabelText(LABEL).getAttribute(ATTRIBUTE.INVALID)).toBe(
-			String(false),
-		);
+		const control = screen.getByLabelText(LABEL);
+		expect(control.id).toBe(FIELD_ID);
+		expect(control.getAttribute(ATTRIBUTE.INVALID)).toBe(String(false));
 	});
 
 	it("describes the control with its description", (): void => {
-		renderField({ description: DESCRIPTION });
+		renderField(() => ({ description: DESCRIPTION }));
 
 		expect(screen.getByText(DESCRIPTION).id).toBe(fieldDescriptionId(FIELD_ID));
 		expect(
@@ -62,10 +66,15 @@ describe("Field", () => {
 		).toBe(fieldDescriptionId(FIELD_ID));
 	});
 
-	it("marks the control invalid and points it at the error", (): void => {
-		renderField({ description: DESCRIPTION, errors: [{ message: ERROR }] });
-
+	it("marks the same control invalid when an error arrives", (): void => {
+		const [errors, setErrors] = createSignal<readonly unknown[]>([]);
+		renderField(() => ({ description: DESCRIPTION, errors: errors() }));
 		const control = screen.getByLabelText(LABEL);
+
+		setErrors([{ message: ERROR }]);
+		flush();
+
+		expect(screen.getByLabelText(LABEL)).toBe(control);
 		expect(control.getAttribute(ATTRIBUTE.INVALID)).toBe(String(true));
 		expect(control.getAttribute(ATTRIBUTE.DESCRIBED_BY)).toBe(
 			`${fieldDescriptionId(FIELD_ID)} ${fieldErrorId(FIELD_ID)}`,
@@ -75,16 +84,15 @@ describe("Field", () => {
 	});
 
 	it("shows an info button beside the label only when info is given", (): void => {
-		renderField({});
-		expect(
-			screen.queryByRole("button", { name: UI_MESSAGE.MORE_INFO }),
-		).toBeNull();
+		const [info, setInfo] = createSignal<string | undefined>(undefined);
+		renderField(() => ({ info: info() }));
+		const name = UI_MESSAGE.MORE_INFO;
+		expect(screen.queryByRole("button", { name })).toBeNull();
 
-		cleanup();
-		renderField({ info: INFO });
-		expect(
-			screen.getByRole("button", { name: UI_MESSAGE.MORE_INFO }),
-		).toBeTruthy();
+		setInfo(INFO);
+		flush();
+
+		expect(screen.getByRole("button", { name })).toBeTruthy();
 	});
 });
 
@@ -92,8 +100,9 @@ describe("fieldControlProps", () => {
 	it("leaves aria-describedby out when there is nothing to describe", (): void => {
 		expect(fieldControlProps(FIELD_ID, false, false)).toEqual({
 			id: FIELD_ID,
+			[ATTRIBUTE.LABELLED_BY]: fieldLabelId(FIELD_ID),
 			[ATTRIBUTE.DESCRIBED_BY]: undefined,
-			[ATTRIBUTE.INVALID]: false,
+			[ATTRIBUTE.INVALID]: String(false),
 		});
 	});
 });

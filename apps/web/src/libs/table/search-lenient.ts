@@ -1,5 +1,5 @@
 import { D } from "@mobily/ts-belt";
-import type { SearchSchemaInput } from "@tanstack/react-router";
+import type { SearchSchemaInput } from "@tanstack/solid-router";
 import { match, P } from "ts-pattern";
 import { z } from "zod";
 

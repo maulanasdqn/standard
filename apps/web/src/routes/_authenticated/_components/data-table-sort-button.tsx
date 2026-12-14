@@ -1,32 +1,33 @@
 import { Button } from "@app/components/ui/button";
 import { SORT_DIRECTION, type TSortDirection } from "@app/schemas";
-import { ArrowDown, ArrowUp, ChevronsUpDown } from "lucide-react";
-import type { FC, ReactElement, ReactNode } from "react";
-import { match } from "ts-pattern";
+import { ArrowDown, ArrowUp, ChevronsUpDown } from "@lucide/solid";
+import type { JSX } from "@solidjs/web";
+import { type Component, Match, Switch } from "solid-js";
 
 type TDataTableSortButtonProps = {
-	label: ReactNode;
+	label: JSX.Element;
 	sorted: false | TSortDirection;
 	onToggle: () => void;
 };
 
-const sortIcon = (sorted: false | TSortDirection): ReactElement =>
-	match(sorted)
-		.with(SORT_DIRECTION.ASC, () => <ArrowUp className="size-3.5" />)
-		.with(SORT_DIRECTION.DESC, () => <ArrowDown className="size-3.5" />)
-		.otherwise(() => <ChevronsUpDown className="size-3.5 opacity-50" />);
-
-export const DataTableSortButton: FC<TDataTableSortButtonProps> = (
+export const DataTableSortButton: Component<TDataTableSortButtonProps> = (
 	props,
-): ReactElement => (
+): JSX.Element => (
 	<Button
 		variant="ghost"
 		size="sm"
-		className="-ml-3 h-8 gap-1.5 font-medium text-muted-foreground hover:text-foreground data-[sorted=true]:text-foreground"
-		data-sorted={props.sorted !== false}
-		onClick={props.onToggle}
+		class="-ml-3 h-8 gap-1.5 font-medium text-muted-foreground hover:text-foreground data-[sorted=true]:text-foreground"
+		data-sorted={String(props.sorted !== false)}
+		onClick={() => props.onToggle()}
 	>
 		{props.label}
-		{sortIcon(props.sorted)}
+		<Switch fallback={<ChevronsUpDown class="size-3.5 opacity-50" />}>
+			<Match when={props.sorted === SORT_DIRECTION.ASC}>
+				<ArrowUp class="size-3.5" />
+			</Match>
+			<Match when={props.sorted === SORT_DIRECTION.DESC}>
+				<ArrowDown class="size-3.5" />
+			</Match>
+		</Switch>
 	</Button>
 );

@@ -1,9 +1,11 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Field } from "@app/components/ui/field";
 import { Input } from "@app/components/ui/input";
 import { Textarea } from "@app/components/ui/textarea";
 import { NOTE_MESSAGE } from "@app/messages";
 import { NOTE_BODY_MAX, NOTE_TITLE_MAX } from "@app/schemas";
-import type { FC, ReactElement } from "react";
+import { useFocusOnMount } from "#/libs/forms/use-focus-on-mount.ts";
 import { FieldCounter } from "#/routes/_authenticated/_components/field-counter.tsx";
 
 type TNoteFieldProps = {
@@ -14,30 +16,38 @@ type TNoteFieldProps = {
 	onChange: (value: string) => void;
 };
 
-export const NoteTitleField: FC<TNoteFieldProps> = (props): ReactElement => (
-	<Field
-		id={props.id}
-		label={NOTE_MESSAGE.COLUMN_TITLE}
-		labelAside={
-			<FieldCounter length={props.value.length} max={NOTE_TITLE_MAX} />
-		}
-		errors={props.errors}
-	>
-		{(control): ReactElement => (
-			<Input
-				{...control}
-				value={props.value}
-				placeholder={NOTE_MESSAGE.TITLE_PLACEHOLDER}
-				maxLength={NOTE_TITLE_MAX}
-				autoFocus
-				onBlur={props.onBlur}
-				onChange={(event) => props.onChange(event.target.value)}
-			/>
-		)}
-	</Field>
-);
+export const NoteTitleField: Component<TNoteFieldProps> = (
+	props,
+): JSX.Element => {
+	const focusOnMount = useFocusOnMount();
 
-export const NoteBodyField: FC<TNoteFieldProps> = (props): ReactElement => (
+	return (
+		<Field
+			id={props.id}
+			label={NOTE_MESSAGE.COLUMN_TITLE}
+			labelAside={
+				<FieldCounter length={props.value.length} max={NOTE_TITLE_MAX} />
+			}
+			errors={props.errors}
+		>
+			{(control): JSX.Element => (
+				<Input
+					{...control}
+					value={props.value}
+					placeholder={NOTE_MESSAGE.TITLE_PLACEHOLDER}
+					maxlength={NOTE_TITLE_MAX}
+					ref={focusOnMount}
+					onBlur={props.onBlur}
+					onInput={(event) => props.onChange(event.currentTarget.value)}
+				/>
+			)}
+		</Field>
+	);
+};
+
+export const NoteBodyField: Component<TNoteFieldProps> = (
+	props,
+): JSX.Element => (
 	<Field
 		id={props.id}
 		label={NOTE_MESSAGE.COLUMN_BODY}
@@ -46,15 +56,15 @@ export const NoteBodyField: FC<TNoteFieldProps> = (props): ReactElement => (
 		}
 		errors={props.errors}
 	>
-		{(control): ReactElement => (
+		{(control): JSX.Element => (
 			<Textarea
 				{...control}
 				value={props.value}
 				placeholder={NOTE_MESSAGE.BODY_PLACEHOLDER}
-				maxLength={NOTE_BODY_MAX}
-				className="min-h-56"
+				maxlength={NOTE_BODY_MAX}
+				class="min-h-56"
 				onBlur={props.onBlur}
-				onChange={(event) => props.onChange(event.target.value)}
+				onInput={(event) => props.onChange(event.currentTarget.value)}
 			/>
 		)}
 	</Field>

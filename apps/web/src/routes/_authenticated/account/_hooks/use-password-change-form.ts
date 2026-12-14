@@ -1,8 +1,9 @@
 import { AUTH_MESSAGE } from "@app/messages";
 import { passwordChangeInputSchema } from "@app/schemas";
-import { useMutation } from "@tanstack/react-query";
-import { useSelector } from "@tanstack/react-store";
-import { toast } from "sonner";
+import { useMutation } from "@tanstack/solid-query";
+import { useSelector } from "@tanstack/solid-store";
+import type { Accessor } from "solid-js";
+import { toast } from "solid-sonner";
 import { match, P } from "ts-pattern";
 import { z } from "zod";
 import { passwordChangeErrorMessage } from "#/libs/auth/auth-error.ts";
@@ -28,18 +29,15 @@ const DEFAULT_VALUES: TPasswordChangeFormValues = {
 	confirmPassword: "",
 };
 
-type TPasswordChangeForm = TConfirmedForm<
-	TPasswordChangeFormValues,
-	typeof passwordChangeFormSchema
-> & {
-	serverError: string | null;
-	isPending: boolean;
+type TPasswordChangeForm = TConfirmedForm<TPasswordChangeFormValues> & {
+	serverError: Accessor<string | null>;
+	isPending: Accessor<boolean>;
 };
 
 export const usePasswordChangeForm = (): TPasswordChangeForm => {
 	const serverError = useSelector(passwordChangeError.store);
 
-	const passwordChange = useMutation({
+	const passwordChange = useMutation(() => ({
 		mutationFn: (value: TPasswordChangeFormValues) =>
 			authClient.changePassword({
 				currentPassword: value.currentPassword,
@@ -60,17 +58,17 @@ export const usePasswordChangeForm = (): TPasswordChangeForm => {
 		onError: (): void => {
 			passwordChangeError.set(AUTH_MESSAGE.PASSWORD_CHANGE_FAILED);
 		},
-	});
+	}));
 
-	const confirmed = useConfirmedForm({
+	const confirmed = useConfirmedForm<TPasswordChangeFormValues>({
 		defaultValues: DEFAULT_VALUES,
 		schema: passwordChangeFormSchema,
-		run: (value): void => passwordChange.mutate(value),
+		run: (value): void => void passwordChange.mutate(value),
 	});
 
 	return {
 		...confirmed,
 		serverError,
-		isPending: passwordChange.isPending,
+		isPending: (): boolean => passwordChange.isPending,
 	};
 };

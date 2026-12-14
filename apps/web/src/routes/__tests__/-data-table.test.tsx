@@ -1,7 +1,8 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { SORT_DIRECTION } from "@app/schemas";
-import { createColumnHelper } from "@tanstack/react-table";
-import { cleanup, render, screen } from "@testing-library/react";
-import type { FC, ReactElement } from "react";
+import { createColumnHelper } from "@app/solid/table";
+import { cleanup, render, screen } from "@solidjs/testing-library";
 import { afterEach, describe, expect, it } from "vitest";
 import type { TTableFeatures } from "#/libs/table/features.ts";
 import { DataTable } from "#/routes/_authenticated/_components/data-table.tsx";
@@ -21,7 +22,7 @@ const columns = helper.columns([
 	helper.accessor("body", { header: "Body", enableSorting: false }),
 ]);
 
-const Harness: FC = (): ReactElement => {
+const Harness: Component = (): JSX.Element => {
 	const table = useServerTable({
 		columns,
 		data: ROWS,
@@ -42,7 +43,7 @@ describe("DataTable", () => {
 	afterEach(cleanup);
 
 	it("tells assistive technology which column is sorted and how", (): void => {
-		render(<Harness />);
+		render((): JSX.Element => <Harness />);
 
 		expect(
 			screen.getByRole("columnheader", { name: /title/i }),
@@ -50,7 +51,7 @@ describe("DataTable", () => {
 	});
 
 	it("leaves a column that cannot be sorted without a sort state", (): void => {
-		render(<Harness />);
+		render((): JSX.Element => <Harness />);
 
 		expect(
 			screen.getByRole("columnheader", { name: /body/i }),

@@ -1,3 +1,4 @@
+import type { JSX } from "@solidjs/web";
 import { formatDateTime } from "@app/format";
 import { NOTE_MESSAGE } from "@app/messages";
 import {
@@ -7,8 +8,7 @@ import {
 	type TNoteSort,
 	type TSortDirection,
 } from "@app/schemas";
-import { createColumnHelper, type ReactTable } from "@tanstack/react-table";
-import type { ReactElement } from "react";
+import { createColumnHelper, type Table } from "@app/solid/table";
 import type { TTableFeatures } from "#/libs/table/features.ts";
 import type { TListChange } from "#/libs/table/list-patch.ts";
 import { useServerTable } from "#/routes/_authenticated/_hooks/use-server-table.ts";
@@ -23,24 +23,24 @@ const SORT_KEYS: readonly TNoteSort[] = [NOTE_SORT.TITLE, NOTE_SORT.CREATED_AT];
 const columns = helper.columns([
 	helper.accessor("title", {
 		header: NOTE_MESSAGE.COLUMN_TITLE,
-		meta: { className: "font-medium" },
+		meta: { class: "font-medium" },
 	}),
 	helper.accessor("body", {
 		header: NOTE_MESSAGE.COLUMN_BODY,
 		enableSorting: false,
-		meta: { className: "text-muted-foreground max-w-xs truncate" },
+		meta: { class: "text-muted-foreground max-w-xs truncate" },
 	}),
 	helper.accessor("createdAt", {
 		header: NOTE_MESSAGE.COLUMN_CREATED,
-		meta: { className: "text-muted-foreground" },
+		meta: { class: "text-muted-foreground" },
 		cell: (context): string => formatDateTime(context.getValue()),
 	}),
 	helper.display({
 		id: "actions",
 		header: NOTE_MESSAGE.COLUMN_ACTIONS,
 		enableHiding: false,
-		meta: { className: "text-right" },
-		cell: (context): ReactElement => (
+		meta: { class: "text-right" },
+		cell: (context): JSX.Element => (
 			<NoteActionsCell note={context.row.original} />
 		),
 	}),
@@ -55,16 +55,28 @@ export type TNoteTableInput = {
 
 export const useNoteTable = (
 	input: TNoteTableInput,
-): ReactTable<TTableFeatures, TNote> =>
-	useServerTable({
+): Table<TTableFeatures, TNote> =>
+	useServerTable<TNote, TNoteSort>({
 		columns,
-		data: input.list.items,
+		get data(): readonly TNote[] {
+			return input.list.items;
+		},
 		getRowId,
-		total: input.list.total,
-		page: input.list.page,
-		pageSize: input.list.pageSize,
-		sortBy: input.sortBy,
-		sortDir: input.sortDir,
+		get total(): number {
+			return input.list.total;
+		},
+		get page(): number {
+			return input.list.page;
+		},
+		get pageSize(): number {
+			return input.list.pageSize;
+		},
+		get sortBy(): TNoteSort {
+			return input.sortBy;
+		},
+		get sortDir(): TSortDirection {
+			return input.sortDir;
+		},
 		sortKeys: SORT_KEYS,
-		onChange: input.onChange,
+		onChange: (patch): void => input.onChange(patch),
 	});

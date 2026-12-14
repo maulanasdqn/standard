@@ -1,6 +1,6 @@
 import { ROLE_MESSAGE } from "@app/messages";
 import { D } from "@mobily/ts-belt";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/solid-router";
 import type { TFilterOption } from "#/routes/_authenticated/_components/filter-select.tsx";
 import {
 	definedCount,
@@ -43,7 +43,8 @@ export const useRoleFilters = (): TFilterPanel<TRoleListSearch> => {
 	const search = listRouteApi.useSearch();
 
 	return useFilterPanel({
-		applied: normalize(D.selectKeys(search, D.keys(EMPTY))),
+		applied: (): TRoleListSearch =>
+			normalize(D.selectKeys(search(), D.keys(EMPTY))),
 		empty: EMPTY,
 		normalize,
 		count,

@@ -1,33 +1,23 @@
-import type * as React from "react";
-import type { FC, ReactElement } from "react";
-import { Collapsible as CollapsiblePrimitive } from "radix-ui";
+import { Collapsible as CollapsiblePrimitive } from "@kobalte/core/collapsible";
+import type { ComponentProps, JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 
-const Collapsible: FC<
-	React.ComponentProps<typeof CollapsiblePrimitive.Root>
-> = (props): ReactElement => {
-	return <CollapsiblePrimitive.Root data-slot="collapsible" {...props} />;
-};
+const Collapsible: Component<
+	ComponentProps<typeof CollapsiblePrimitive<"div">>
+> = (props): JSX.Element => (
+	<CollapsiblePrimitive data-slot="collapsible" {...props} />
+);
 
-const CollapsibleTrigger: FC<
-	React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleTrigger>
-> = (props): ReactElement => {
-	return (
-		<CollapsiblePrimitive.CollapsibleTrigger
-			data-slot="collapsible-trigger"
-			{...props}
-		/>
-	);
-};
+const CollapsibleTrigger: Component<
+	ComponentProps<typeof CollapsiblePrimitive.Trigger<"button">>
+> = (props): JSX.Element => (
+	<CollapsiblePrimitive.Trigger data-slot="collapsible-trigger" {...props} />
+);
 
-const CollapsibleContent: FC<
-	React.ComponentProps<typeof CollapsiblePrimitive.CollapsibleContent>
-> = (props): ReactElement => {
-	return (
-		<CollapsiblePrimitive.CollapsibleContent
-			data-slot="collapsible-content"
-			{...props}
-		/>
-	);
-};
+const CollapsibleContent: Component<
+	ComponentProps<typeof CollapsiblePrimitive.Content<"div">>
+> = (props): JSX.Element => (
+	<CollapsiblePrimitive.Content data-slot="collapsible-content" {...props} />
+);
 
 export { Collapsible, CollapsibleTrigger, CollapsibleContent };

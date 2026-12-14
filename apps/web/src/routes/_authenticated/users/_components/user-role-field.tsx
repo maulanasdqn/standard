@@ -1,14 +1,12 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Field } from "@app/components/ui/field";
 import {
 	Select,
 	SelectContent,
-	SelectItem,
 	SelectTrigger,
-	SelectValue,
 } from "@app/components/ui/select";
 import { USER_MESSAGE } from "@app/messages";
-import { A } from "@mobily/ts-belt";
-import type { FC, ReactElement } from "react";
 import type { TRoleOption } from "#/routes/_authenticated/users/_hooks/use-role-options.ts";
 
 type TUserRoleFieldProps = {
@@ -22,9 +20,9 @@ type TUserRoleFieldProps = {
 	onChange: (value: string) => void;
 };
 
-export const UserRoleField: FC<TUserRoleFieldProps> = (props): ReactElement => {
-	const { disabled = false } = props;
-
+export const UserRoleField: Component<TUserRoleFieldProps> = (
+	props,
+): JSX.Element => {
 	return (
 		<Field
 			id={props.id}
@@ -32,22 +30,19 @@ export const UserRoleField: FC<TUserRoleFieldProps> = (props): ReactElement => {
 			info={props.hint}
 			errors={props.errors}
 		>
-			{(control): ReactElement => (
+			{(control): JSX.Element => (
 				<Select
+					options={props.roleOptions}
 					value={props.value}
-					disabled={disabled}
-					onValueChange={props.onChange}
+					disabled={props.disabled}
+					onChange={(value) => props.onChange(value)}
 				>
-					<SelectTrigger {...control} className="w-full" onBlur={props.onBlur}>
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent>
-						{A.map(props.roleOptions, (option) => (
-							<SelectItem key={option.value} value={option.value}>
-								{option.label}
-							</SelectItem>
-						))}
-					</SelectContent>
+					<SelectTrigger
+						{...control}
+						class="w-full"
+						onBlur={() => props.onBlur()}
+					/>
+					<SelectContent />
 				</Select>
 			)}
 		</Field>

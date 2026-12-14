@@ -1,4 +1,7 @@
-import type { FC, ReactElement } from "react";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { ListPageSkeleton } from "#/routes/_components/list-page-skeleton.tsx";
 
-export const RoutePendingScreen: FC = (): ReactElement => <ListPageSkeleton />;
+export const RoutePendingScreen: Component = (): JSX.Element => (
+	<ListPageSkeleton />
+);

@@ -1,5 +1,6 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { ROLE_MESSAGE } from "@app/messages";
-import type { FC, ReactElement } from "react";
 import { FilterPanel } from "#/routes/_authenticated/_components/filter-panel.tsx";
 import { FilterSelect } from "#/routes/_authenticated/_components/filter-select.tsx";
 import {
@@ -17,13 +18,13 @@ const FIELD_ID = {
 	MEMBERS: "role-filter-members",
 } as const;
 
-export const RoleFilters: FC = (): ReactElement => {
+export const RoleFilters: Component = (): JSX.Element => {
 	const filters = useRoleFilters();
 
 	return (
 		<FilterPanel
-			activeCount={filters.activeCount}
-			open={filters.open}
+			activeCount={filters.activeCount()}
+			open={filters.open()}
 			onOpenChange={filters.onOpenChange}
 			onApply={filters.onApply}
 			onReset={filters.onReset}
@@ -32,7 +33,7 @@ export const RoleFilters: FC = (): ReactElement => {
 			<FilterSelect
 				id={FIELD_ID.TYPE}
 				label={ROLE_MESSAGE.FILTER_TYPE}
-				value={filters.draft.type}
+				value={filters.draft().type}
 				options={ROLE_TYPE_OPTIONS}
 				onChange={(value) =>
 					filters.onDraftChange({ type: roleTypeFilterOf(value) })
@@ -41,7 +42,7 @@ export const RoleFilters: FC = (): ReactElement => {
 			<FilterSelect
 				id={FIELD_ID.MEMBERS}
 				label={ROLE_MESSAGE.FILTER_MEMBERS}
-				value={filters.draft.members}
+				value={filters.draft().members}
 				options={ROLE_MEMBERS_OPTIONS}
 				onChange={(value) =>
 					filters.onDraftChange({ members: roleMembersFilterOf(value) })

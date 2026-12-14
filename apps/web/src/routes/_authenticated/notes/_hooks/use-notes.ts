@@ -2,21 +2,20 @@ import type { TSearchControl } from "#/libs/forms/use-search-form.ts";
 import { NOTE_MESSAGE } from "@app/messages";
 import type { TNoteListInput, TNoteSort } from "@app/schemas";
 import { D } from "@mobily/ts-belt";
-import {
-	type QueryClient,
-	type UseMutationResult,
-	type UseSuspenseQueryOptions,
-	type UseSuspenseQueryResult,
-	useSuspenseQuery,
-} from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
+import type { QueryClient, UseMutationResult } from "@tanstack/solid-query";
+import { getRouteApi } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import { match } from "ts-pattern";
 import { orpc } from "#/libs/orpc/client.ts";
 import {
 	invalidateKeys,
 	useProcedureMutation,
 } from "#/libs/orpc/procedure-mutation.ts";
-import { suspenseQueryOptionsFor } from "#/libs/orpc/procedure-query.ts";
+import {
+	procedureQueryOptions,
+	type TProcedureQueryOptions,
+	useLoadedData,
+} from "#/libs/orpc/procedure-query.ts";
 import type {
 	TClientErrors,
 	TClientInputs,
@@ -39,31 +38,32 @@ export const invalidateNotes = (queryClient: QueryClient): Promise<void> =>
 
 export const noteListOptions = (
 	input: TNoteListInput,
-): UseSuspenseQueryOptions<TNoteOut["list"], TNoteErr["list"]> =>
-	suspenseQueryOptionsFor(orpc.note.list, input);
+): TProcedureQueryOptions<TNoteOut["list"], TNoteErr["list"]> =>
+	procedureQueryOptions(orpc.note.list, input);
 
 export const noteGetOptions = (
 	id: string,
-): UseSuspenseQueryOptions<TNoteOut["get"], TNoteErr["get"]> =>
-	suspenseQueryOptionsFor(orpc.note.get, { id });
+): TProcedureQueryOptions<TNoteOut["get"], TNoteErr["get"]> =>
+	procedureQueryOptions(orpc.note.get, { id });
 
-export const useNoteList = (): UseSuspenseQueryResult<
-	TNoteOut["list"],
-	TNoteErr["list"]
-> =>
-	useSuspenseQuery(noteListOptions(toNoteListInput(listRouteApi.useSearch())));
+export const useNoteList = (): Accessor<TNoteOut["list"]> => {
+	const search = listRouteApi.useSearch();
 
-export const useNoteGet = (): UseSuspenseQueryResult<
-	TNoteOut["get"],
-	TNoteErr["get"]
-> => useSuspenseQuery(noteGetOptions(editRouteApi.useParams().noteId));
+	return useLoadedData(() => noteListOptions(toNoteListInput(search())));
+};
+
+export const useNoteGet = (): Accessor<TNoteOut["get"]> => {
+	const params = editRouteApi.useParams();
+
+	return useLoadedData(() => noteGetOptions(params().noteId));
+};
 
 export const useNoteSearch = (): TSearchControl => {
 	const navigate = listRouteApi.useNavigate();
-	const { search } = listRouteApi.useSearch();
+	const search = listRouteApi.useSearch();
 
 	return {
-		value: search ?? "",
+		value: (): string => search().search ?? "",
 		onChange: (next: string): void => {
 			const value = match(next)
 				.with("", () => undefined)
@@ -82,7 +82,9 @@ export const useNoteListChange = (): TListChange<TNoteSort> => {
 	};
 };
 
-export const useNoteCreate = (): UseMutationResult<
+export const useNoteCreate = (
+	onDone: () => void,
+): UseMutationResult<
 	TNoteOut["create"],
 	TNoteErr["create"],
 	TNoteIn["create"]
@@ -90,9 +92,12 @@ export const useNoteCreate = (): UseMutationResult<
 	useProcedureMutation(orpc.note.create, {
 		message: NOTE_MESSAGE.CREATED,
 		invalidates: noteKeys(),
+		onDone,
 	});
 
-export const useNoteUpdate = (): UseMutationResult<
+export const useNoteUpdate = (
+	onDone: () => void,
+): UseMutationResult<
 	TNoteOut["update"],
 	TNoteErr["update"],
 	TNoteIn["update"]
@@ -100,6 +105,7 @@ export const useNoteUpdate = (): UseMutationResult<
 	useProcedureMutation(orpc.note.update, {
 		message: NOTE_MESSAGE.UPDATED,
 		invalidates: noteKeys(),
+		onDone,
 	});
 
 export const useNoteDelete = (): UseMutationResult<

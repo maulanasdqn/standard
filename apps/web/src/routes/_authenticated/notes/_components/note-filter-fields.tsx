@@ -1,8 +1,9 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { Field } from "@app/components/ui/field";
 import { Input } from "@app/components/ui/input";
 import { NOTE_MESSAGE, TABLE_MESSAGE } from "@app/messages";
 import { NOTE_ATTACHMENT_FILTER, NOTE_DATE_FIELD } from "@app/schemas";
-import type { FC, ReactElement } from "react";
 import { DateRangeFields } from "#/routes/_authenticated/_components/date-range-fields.tsx";
 import { FilterSelect } from "#/routes/_authenticated/_components/filter-select.tsx";
 import { NOTE_FILTER_FIELD_ID } from "#/routes/_authenticated/notes/_constants/filter.ts";
@@ -33,17 +34,19 @@ const ATTACHMENT_OPTIONS = [
 	},
 ];
 
-export const NoteFilterFields: FC<TNoteFilterFieldsProps> = (
+export const NoteFilterFields: Component<TNoteFilterFieldsProps> = (
 	props,
-): ReactElement => (
+): JSX.Element => (
 	<>
 		<Field id={NOTE_FILTER_FIELD_ID.TITLE} label={NOTE_MESSAGE.FILTER_TITLE}>
-			{(control): ReactElement => (
+			{(control): JSX.Element => (
 				<Input
 					{...control}
 					placeholder={NOTE_MESSAGE.FILTER_TITLE_PLACEHOLDER}
 					value={props.values.title ?? ""}
-					onChange={(event) => props.onChange({ title: event.target.value })}
+					onInput={(event) =>
+						props.onChange({ title: event.currentTarget.value })
+					}
 				/>
 			)}
 		</Field>

@@ -1,8 +1,9 @@
+import { Dynamic, type JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { MOTION_GLIDE } from "@app/components/motion/motion-tokens";
 import { TabsTrigger } from "@app/components/ui/tabs";
-import type { LucideIcon } from "lucide-react";
-import { motion } from "motion/react";
-import type { FC, ReactElement } from "react";
+import type { LucideIcon } from "@lucide/solid";
+import { motion } from "@app/solid/motion";
 import {
 	ACCOUNT_TAB_INDICATOR_ID,
 	type TAccountTab,
@@ -15,19 +16,19 @@ type TAccountTabTriggerProps = {
 	icon: LucideIcon;
 };
 
-export const AccountTabTrigger: FC<TAccountTabTriggerProps> = (
+export const AccountTabTrigger: Component<TAccountTabTriggerProps> = (
 	props,
-): ReactElement => (
+): JSX.Element => (
 	<TabsTrigger value={props.value}>
-		{props.active === props.value && (
+		<Show when={props.active === props.value}>
 			<motion.span
 				layoutId={ACCOUNT_TAB_INDICATOR_ID}
-				className="absolute inset-0 rounded-md bg-background shadow-sm"
+				class="absolute inset-0 rounded-md bg-background shadow-sm"
 				transition={MOTION_GLIDE}
 			/>
-		)}
-		<span className="relative z-10 flex items-center gap-1.5">
-			<props.icon />
+		</Show>
+		<span class="relative z-10 flex items-center gap-1.5">
+			<Dynamic component={props.icon} />
 			{props.label}
 		</span>
 	</TabsTrigger>

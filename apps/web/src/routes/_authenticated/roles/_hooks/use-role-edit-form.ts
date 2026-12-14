@@ -1,6 +1,7 @@
 import { roleUpdateInputSchema, type TRoleDto } from "@app/schemas";
 import { D } from "@mobily/ts-belt";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/solid-router";
+import type { Accessor } from "solid-js";
 import { match, P } from "ts-pattern";
 import type { z } from "zod";
 import {
@@ -13,13 +14,8 @@ const roleEditFormSchema = roleUpdateInputSchema.omit({ key: true }).required();
 
 type TRoleEditFormValues = z.input<typeof roleEditFormSchema>;
 
-type TRoleEditForm = TConfirmedForm<
-	TRoleEditFormValues,
-	typeof roleEditFormSchema
-> & {
-	isPending: boolean;
-	isFixed: boolean;
-	isReadOnly: boolean;
+type TRoleEditForm = TConfirmedForm<TRoleEditFormValues> & {
+	isPending: Accessor<boolean>;
 };
 
 const descriptionOf = (value: string | null): string | null =>
@@ -27,36 +23,29 @@ const descriptionOf = (value: string | null): string | null =>
 		.with(P.union("", P.nullish), (): null => null)
 		.otherwise((text): string => text);
 
-export const useRoleEditForm = (
-	role: TRoleDto,
-	isReadOnly: boolean,
-): TRoleEditForm => {
+const valuesOf = (role: TRoleDto): TRoleEditFormValues => ({
+	label: role.label,
+	description: role.description ?? "",
+	permissions: [...role.permissions],
+});
+
+export const useRoleEditForm = (role: Accessor<TRoleDto>): TRoleEditForm => {
 	const navigate = useNavigate();
-	const roleUpdate = useRoleUpdate();
+	const roleUpdate = useRoleUpdate(() => void navigate({ to: "/roles" }));
 
-	const defaultValues: TRoleEditFormValues = {
-		label: role.label,
-		description: role.description ?? "",
-		permissions: [...role.permissions],
-	};
-
-	const confirmed = useConfirmedForm({
-		defaultValues,
+	const confirmed = useConfirmedForm<TRoleEditFormValues>({
+		get defaultValues(): TRoleEditFormValues {
+			return valuesOf(role());
+		},
 		schema: roleEditFormSchema,
 		run: (value): void =>
-			roleUpdate.mutate(
+			void roleUpdate.mutate(
 				D.merge(value, {
-					key: role.key,
+					key: role().key,
 					description: descriptionOf(value.description),
 				}),
-				{ onSuccess: () => void navigate({ to: "/roles" }) },
 			),
 	});
 
-	return {
-		...confirmed,
-		isPending: roleUpdate.isPending,
-		isFixed: role.fixed,
-		isReadOnly,
-	};
+	return { ...confirmed, isPending: (): boolean => roleUpdate.isPending };
 };

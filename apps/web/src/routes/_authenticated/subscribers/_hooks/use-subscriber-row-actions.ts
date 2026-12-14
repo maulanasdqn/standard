@@ -1,7 +1,8 @@
 import { APP_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
 import type { TNewsletterSubscriber } from "@app/schemas";
-import { Trash2 } from "lucide-react";
+import { Trash2 } from "@lucide/solid";
+import type { Accessor } from "solid-js";
 import {
 	ROW_ACTION,
 	type TRowAction,
@@ -11,21 +12,21 @@ import { useRowDeleteConfirm } from "#/routes/_authenticated/_hooks/use-row-dele
 import { useSubscriberDelete } from "#/routes/_authenticated/subscribers/_hooks/use-subscribers.ts";
 
 export type TSubscriberRowActions = {
-	actions: readonly TRowAction[];
+	actions: Accessor<readonly TRowAction[]>;
 	confirm: TConfirmedAction<void>;
 };
 
 export const useSubscriberRowActions = (
-	subscriber: TNewsletterSubscriber,
+	subscriber: Accessor<TNewsletterSubscriber>,
 ): TSubscriberRowActions => {
 	const subscriberDelete = useSubscriberDelete();
-	const confirm = useRowDeleteConfirm(() =>
-		subscriberDelete.mutate({ id: subscriber.id }),
+	const confirm = useRowDeleteConfirm(
+		() => void subscriberDelete.mutate({ id: subscriber().id }),
 	);
 
 	return {
 		confirm,
-		actions: [
+		actions: (): readonly TRowAction[] => [
 			{
 				id: ROW_ACTION.DELETE,
 				label: APP_MESSAGE.DELETE,

@@ -1,5 +1,6 @@
+import type { ComponentProps, JSX } from "@solidjs/web";
+import { type Component, omit } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { FC, HTMLAttributes, ReactElement } from "react";
 import { cn } from "../lib/utils.ts";
 
 const badgeVariants = cva(
@@ -17,13 +18,15 @@ const badgeVariants = cva(
 	},
 );
 
-type TBadgeProps = HTMLAttributes<HTMLSpanElement> &
-	VariantProps<typeof badgeVariants>;
+type TBadgeProps = ComponentProps<"span"> & VariantProps<typeof badgeVariants>;
 
-export const Badge: FC<TBadgeProps> = (props): ReactElement => {
-	const { className, variant, ...rest } = props;
+export const Badge: Component<TBadgeProps> = (props): JSX.Element => {
+	const rest = omit(props, "class", "variant");
 
 	return (
-		<span className={cn(badgeVariants({ variant }), className)} {...rest} />
+		<span
+			class={cn(badgeVariants({ variant: props.variant }), props.class)}
+			{...rest}
+		/>
 	);
 };

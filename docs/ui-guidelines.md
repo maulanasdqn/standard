@@ -11,7 +11,7 @@ Pick the state by what is waiting, not by taste.
 
 | What is waiting | Show | Built from |
 |---|---|---|
-| The web app starting, before React has rendered (the session check) | A centered spinner, written as static markup inside `#root` in `apps/web/index.html`, which the first render replaces | Plain HTML with Tailwind classes, no inline style or script |
+| The web app starting, before the app has rendered (the session check) | A centered spinner, written as static markup inside `#root` in `apps/web/index.html`, which the first render replaces | Plain HTML with Tailwind classes, no inline style or script |
 | A route loading its data | A skeleton with the page's real layout: header, toolbar, table or form | `pendingComponent` with `ListPageSkeleton`, `FormPageSkeleton` or a page's own skeleton |
 | A navigation, a filter, a search or a page change | The thin progress bar under the app header, until the skeleton takes over | `RouteProgress`, which reads the router's `isLoading` |
 | A card or section loading on its own query | A skeleton the size of the content it replaces | `Skeleton` from `@app/components/ui/skeleton` |
@@ -30,7 +30,7 @@ Rules that apply to all of them:
 - A pending control is disabled, so a second click cannot send the request twice
 - Only the thing that is busy shows it. Revoking one session spins that session's button, not every
   button on the card
-- The landing page has no React, so its form sets `aria-busy="true"` on the submit button and the
+- The landing page has no client framework, so its form sets `aria-busy="true"` on the submit button and the
   stylesheet draws the spinner. No inline style or script, because of the Content-Security-Policy
 
 ### Processes that take longer than a minute

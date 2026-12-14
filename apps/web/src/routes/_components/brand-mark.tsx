@@ -1,17 +1,17 @@
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
 import { cn } from "@app/components/lib/utils";
-import type { FC, ReactElement } from "react";
 import { BRAND_MARK } from "#/routes/_constants/brand.ts";
 
 type TBrandMarkProps = {
-	className?: string;
+	class?: string;
 };
 
-export const BrandMark: FC<TBrandMarkProps> = (props): ReactElement => (
+export const BrandMark: Component<TBrandMarkProps> = (props): JSX.Element => (
 	<svg
 		viewBox={BRAND_MARK.VIEW_BOX}
-		aria-hidden
-		focusable={false}
-		className={cn("aspect-square shrink-0 text-primary", props.className)}
+		aria-hidden="true"
+		class={cn("aspect-square shrink-0 text-primary", props.class)}
 	>
 		<rect
 			width={BRAND_MARK.SIZE}
@@ -19,6 +19,6 @@ export const BrandMark: FC<TBrandMarkProps> = (props): ReactElement => (
 			rx={BRAND_MARK.RADIUS}
 			fill="currentColor"
 		/>
-		<path d={BRAND_MARK.LETTER_PATH} className="fill-primary-foreground" />
+		<path d={BRAND_MARK.LETTER_PATH} class="fill-primary-foreground" />
 	</svg>
 );

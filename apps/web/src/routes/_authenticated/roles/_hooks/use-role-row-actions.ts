@@ -2,8 +2,9 @@ import { usePermissions } from "@app/components/guard/use-permissions";
 import { APP_MESSAGE, ROLE_MESSAGE } from "@app/messages";
 import { PERMISSION } from "@app/permissions";
 import type { TRoleDto } from "@app/schemas";
-import { useNavigate } from "@tanstack/react-router";
-import { Eye, Pencil, Trash2 } from "lucide-react";
+import { useNavigate } from "@tanstack/solid-router";
+import { Eye, Pencil, Trash2 } from "@lucide/solid";
+import type { Accessor } from "solid-js";
 import {
 	ROW_ACTION,
 	type TRowAction,
@@ -16,43 +17,48 @@ import { roleDeletable } from "#/routes/_authenticated/roles/_utils/role-deletab
 const ROLE_OPEN_PERMISSIONS = [PERMISSION.ROLE_READ];
 
 export type TRoleRowActions = {
-	actions: readonly TRowAction[];
+	actions: Accessor<readonly TRowAction[]>;
 	confirm: TConfirmedAction<void>;
 };
 
-export const useRoleRowActions = (role: TRoleDto): TRoleRowActions => {
+export const useRoleRowActions = (
+	role: Accessor<TRoleDto>,
+): TRoleRowActions => {
 	const navigate = useNavigate();
 	const roleDelete = useRoleDelete();
-	const confirm = useRowDeleteConfirm(() =>
-		roleDelete.mutate({ key: role.key }),
+	const confirm = useRowDeleteConfirm(
+		() => void roleDelete.mutate({ key: role().key }),
 	);
 
 	return {
 		confirm,
-		actions: [
+		actions: (): readonly TRowAction[] => [
 			{
 				id: ROW_ACTION.VIEW,
 				label: ROLE_MESSAGE.ACTION_VIEW,
 				icon: Eye,
 				permissions: ROLE_OPEN_PERMISSIONS,
 				onSelect: (): void =>
-					void navigate({ to: "/roles/$key", params: { key: role.key } }),
+					void navigate({ to: "/roles/$key", params: { key: role().key } }),
 			},
 			{
 				id: ROW_ACTION.EDIT,
 				label: ROLE_MESSAGE.ACTION_EDIT,
 				icon: Pencil,
 				permissions: [PERMISSION.ROLE_UPDATE],
-				available: !role.fixed,
+				available: !role().fixed,
 				onSelect: (): void =>
-					void navigate({ to: "/roles/$key/edit", params: { key: role.key } }),
+					void navigate({
+						to: "/roles/$key/edit",
+						params: { key: role().key },
+					}),
 			},
 			{
 				id: ROW_ACTION.DELETE,
 				label: APP_MESSAGE.DELETE,
 				icon: Trash2,
 				permissions: [PERMISSION.ROLE_DELETE],
-				available: roleDeletable(role),
+				available: roleDeletable(role()),
 				destructive: true,
 				pending: roleDelete.isPending,
 				onSelect: (): void => confirm.request(),
@@ -61,12 +67,15 @@ export const useRoleRowActions = (role: TRoleDto): TRoleRowActions => {
 	};
 };
 
-export const useRoleRowOpen = (): ((role: TRoleDto) => void) | undefined => {
+export const useRoleRowOpen = (): Accessor<
+	((role: TRoleDto) => void) | undefined
+> => {
 	const navigate = useNavigate();
 	const { canAll } = usePermissions();
 
-	return canAll(ROLE_OPEN_PERMISSIONS)
-		? (role: TRoleDto): void =>
-				void navigate({ to: "/roles/$key", params: { key: role.key } })
-		: undefined;
+	const open = (role: TRoleDto): void =>
+		void navigate({ to: "/roles/$key", params: { key: role.key } });
+
+	return (): ((role: TRoleDto) => void) | undefined =>
+		canAll(ROLE_OPEN_PERMISSIONS) ? open : undefined;
 };

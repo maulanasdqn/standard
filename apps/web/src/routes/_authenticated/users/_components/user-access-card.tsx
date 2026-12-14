@@ -1,10 +1,11 @@
+import type { JSX } from "@solidjs/web";
+import { type Component, Show } from "solid-js";
 import { Button } from "@app/components/ui/button";
 import { Card, CardHeader } from "@app/components/ui/card";
 import { CardHeading } from "@app/components/ui/card-heading";
 import { USER_MESSAGE } from "@app/messages";
 import { type TUser, type TUserStatus, USER_STATUS } from "@app/schemas";
-import { UserCheck, UserX } from "lucide-react";
-import type { FC, ReactElement } from "react";
+import { UserCheck, UserX } from "@lucide/solid";
 import { match } from "ts-pattern";
 import { ConfirmDialog } from "#/routes/_authenticated/_components/confirm-dialog.tsx";
 import { UserStatusBadge } from "#/routes/_authenticated/users/_components/user-status-badge.tsx";
@@ -24,55 +25,57 @@ const accessDescription = (status: TUserStatus): string =>
 		)
 		.exhaustive();
 
-export const UserAccessCard: FC<TUserAccessCardProps> = (
+export const UserAccessCard: Component<TUserAccessCardProps> = (
 	props,
-): ReactElement => {
-	const access = useUserAccess(props.user);
+): JSX.Element => {
+	const access = useUserAccess(() => props.user);
 
 	return (
 		<Card>
-			<CardHeader className="flex flex-row items-start justify-between gap-4">
-				<div className="flex flex-col gap-1.5">
-					<CardHeading info={accessDescription(access.status)}>
+			<CardHeader class="flex flex-row items-start justify-between gap-4">
+				<div class="flex flex-col gap-1.5">
+					<CardHeading info={accessDescription(access.status())}>
 						{USER_MESSAGE.ACCESS_TITLE}
-						<UserStatusBadge status={access.status} />
+						<UserStatusBadge status={access.status()} />
 					</CardHeading>
 				</div>
 				<Button
-					variant={access.deactivated ? "default" : "outline"}
+					variant={access.deactivated() ? "default" : "outline"}
 					size="sm"
-					pending={access.pending}
+					pending={access.pending()}
 					onClick={() => access.confirm.request()}
-					className={
-						access.deactivated
+					class={
+						access.deactivated()
 							? undefined
 							: "text-destructive hover:text-destructive"
 					}
 				>
-					{access.deactivated ? <UserCheck /> : <UserX />}
-					{access.deactivated
+					<Show when={access.deactivated()} fallback={<UserX />}>
+						<UserCheck />
+					</Show>
+					{access.deactivated()
 						? USER_MESSAGE.ACTION_REACTIVATE
 						: USER_MESSAGE.ACTION_DEACTIVATE}
 				</Button>
 			</CardHeader>
 			<ConfirmDialog
-				open={access.confirm.open}
+				open={access.confirm.open()}
 				title={
-					access.deactivated
+					access.deactivated()
 						? USER_MESSAGE.REACTIVATE_CONFIRM_TITLE
 						: USER_MESSAGE.DEACTIVATE_CONFIRM_TITLE
 				}
 				description={
-					access.deactivated
+					access.deactivated()
 						? USER_MESSAGE.REACTIVATE_CONFIRM_DESCRIPTION
 						: USER_MESSAGE.DEACTIVATE_CONFIRM_DESCRIPTION
 				}
 				confirmLabel={
-					access.deactivated
+					access.deactivated()
 						? USER_MESSAGE.ACTION_REACTIVATE
 						: USER_MESSAGE.ACTION_DEACTIVATE
 				}
-				destructive={!access.deactivated}
+				destructive={!access.deactivated()}
 				onOpenChange={access.confirm.onOpenChange}
 				onConfirm={access.confirm.onConfirm}
 			/>

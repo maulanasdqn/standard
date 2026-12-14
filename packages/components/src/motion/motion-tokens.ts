@@ -1,13 +1,10 @@
-import { stagger, type Transition, type Variants } from "motion/react";
+import type { TMotionTransition, TMotionVariants } from "@app/solid/motion";
+import { stagger } from "motion";
 
 export const MOTION_VARIANT = {
 	HIDDEN: "hidden",
 	VISIBLE: "visible",
 	EXIT: "exit",
-} as const;
-
-export const REDUCED_MOTION = {
-	USER: "user",
 } as const;
 
 export const MOTION_EASE_OUT = [0.22, 1, 0.36, 1] as const;
@@ -25,56 +22,56 @@ export const MOTION_STAGGER = {
 	ROW_CAP: 12,
 } as const;
 
-export const MOTION_SPRING: Transition = {
+export const MOTION_SPRING: TMotionTransition = {
 	type: "spring",
 	stiffness: 380,
 	damping: 30,
 	mass: 0.8,
 };
 
-export const MOTION_PULSE: Transition = {
+export const MOTION_PULSE: TMotionTransition = {
 	duration: 1.6,
 	repeat: Number.POSITIVE_INFINITY,
 	ease: "easeOut",
 };
 
-export const MOTION_SWEEP: Transition = {
+export const MOTION_SWEEP: TMotionTransition = {
 	duration: 1.1,
 	repeat: Number.POSITIVE_INFINITY,
 	ease: "easeInOut",
 };
 
-export const MOTION_FLOAT: Transition = {
+export const MOTION_FLOAT: TMotionTransition = {
 	duration: 6,
 	repeat: Number.POSITIVE_INFINITY,
 	repeatType: "mirror",
 	ease: "easeInOut",
 };
 
-export const MOTION_FOLLOW: Transition = {
+export const MOTION_FOLLOW: TMotionTransition = {
 	type: "tween",
 	duration: 0.12,
 	ease: MOTION_EASE_OUT,
 };
 
-export const MOTION_GLIDE: Transition = {
+export const MOTION_GLIDE: TMotionTransition = {
 	type: "tween",
 	duration: 0.28,
 	ease: MOTION_EASE_OUT,
 };
 
-export const MOTION_SPRING_SOFT: Transition = {
+export const MOTION_SPRING_SOFT: TMotionTransition = {
 	type: "spring",
 	stiffness: 120,
 	damping: 14,
 };
 
-export const MOTION_TRANSITION: Transition = {
+export const MOTION_TRANSITION: TMotionTransition = {
 	duration: MOTION_DURATION.BASE,
 	ease: MOTION_EASE_OUT,
 };
 
-export const fadeUpVariants: Variants = {
+export const fadeUpVariants: TMotionVariants = {
 	[MOTION_VARIANT.HIDDEN]: { opacity: 0, y: 12 },
 	[MOTION_VARIANT.VISIBLE]: {
 		opacity: 1,
@@ -88,7 +85,7 @@ export const fadeUpVariants: Variants = {
 	},
 };
 
-export const popVariants: Variants = {
+export const popVariants: TMotionVariants = {
 	[MOTION_VARIANT.HIDDEN]: { opacity: 0, scale: 0.9 },
 	[MOTION_VARIANT.VISIBLE]: {
 		opacity: 1,
@@ -102,7 +99,7 @@ export const popVariants: Variants = {
 	},
 };
 
-export const staggerVariants = (interval: number): Variants => ({
+export const staggerVariants = (interval: number): TMotionVariants => ({
 	[MOTION_VARIANT.HIDDEN]: {},
 	[MOTION_VARIANT.VISIBLE]: {
 		transition: { delayChildren: stagger(interval) },

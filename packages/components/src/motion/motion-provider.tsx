@@ -1,18 +1,14 @@
-import { MotionConfig } from "motion/react";
-import type { FC, ReactElement, ReactNode } from "react";
-import { MOTION_TRANSITION, REDUCED_MOTION } from "./motion-tokens.ts";
+import { MotionConfig } from "@app/solid/motion";
+import type { JSX } from "@solidjs/web";
+import type { Component } from "solid-js";
+import { MOTION_TRANSITION } from "./motion-tokens.ts";
 
 type TMotionProviderProps = {
-	children: ReactNode;
+	children: JSX.Element;
 };
 
-export const MotionProvider: FC<TMotionProviderProps> = (
+export const MotionProvider: Component<TMotionProviderProps> = (
 	props,
-): ReactElement => (
-	<MotionConfig
-		reducedMotion={REDUCED_MOTION.USER}
-		transition={MOTION_TRANSITION}
-	>
-		{props.children}
-	</MotionConfig>
+): JSX.Element => (
+	<MotionConfig transition={MOTION_TRANSITION}>{props.children}</MotionConfig>
 );
