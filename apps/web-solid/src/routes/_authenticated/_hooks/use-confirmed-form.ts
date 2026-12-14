@@ -16,7 +16,7 @@ export type TConfirmedForm<TValues> = TFormHook<TValues> & {
 type TFormChecks<TValues> = NonNullable<TFormOptions<TValues>["validators"]>;
 
 type TConfirmedFormOptions<TValues> = {
-	defaultValues: TValues;
+	readonly defaultValues: TValues;
 	schema: TFormChecks<TValues>["onChange"];
 	run: (value: TValues, form: TSolidForm<TValues>) => void;
 };

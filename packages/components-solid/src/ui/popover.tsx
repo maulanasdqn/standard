@@ -1,7 +1,13 @@
 import { Popover as PopoverPrimitive } from "@kobalte/core/popover";
 import type { ComponentProps, JSX, ValidComponent } from "@solidjs/web";
-import { type Component, omit } from "solid-js";
+import {
+	type Component,
+	createSignal,
+	omit,
+	type ParentComponent,
+} from "solid-js";
 import type { TPolymorphicProps, TStyledProps } from "../lib/polymorphic.ts";
+import { usePopoverFocus } from "../lib/use-popover-focus.ts";
 import { usePopperSide } from "../lib/use-popper-side.ts";
 import { cn } from "../lib/utils.ts";
 
@@ -22,15 +28,32 @@ export const PopoverTrigger = <TElement extends ValidComponent = "button">(
 	/>
 );
 
+type TPopoverBodyProps = {
+	content: HTMLElement | undefined;
+};
+
+const PopoverBody: ParentComponent<TPopoverBodyProps> = (
+	props,
+): JSX.Element => {
+	usePopoverFocus(() => props.content);
+
+	return <>{props.children}</>;
+};
+
 export const PopoverContent: Component<
 	ComponentProps<typeof PopoverPrimitive.Content<"div">>
 > = (props): JSX.Element => {
-	const rest = omit(props, "class");
+	const rest = omit(props, "class", "children", "ref");
 	const side = usePopperSide();
+	const [content, setContent] = createSignal<HTMLElement | undefined>(
+		undefined,
+		{ ownedWrite: true },
+	);
 
 	return (
 		<PopoverPrimitive.Portal>
 			<PopoverPrimitive.Content
+				ref={[setContent, props.ref]}
 				data-slot="popover-content"
 				data-side={side()}
 				class={cn(
@@ -38,7 +61,9 @@ export const PopoverContent: Component<
 					props.class,
 				)}
 				{...rest}
-			/>
+			>
+				<PopoverBody content={content()}>{props.children}</PopoverBody>
+			</PopoverPrimitive.Content>
 		</PopoverPrimitive.Portal>
 	);
 };

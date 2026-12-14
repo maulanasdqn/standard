@@ -68,7 +68,7 @@
 							},
 							"solid-js": {
 								"importNames": ["createEffect", "createRenderEffect"],
-								"message": "Effects live in @app/solid only: derive the value with a memo, read a Store, or use a ref callback with onCleanup."
+								"message": "Effects live in @app/solid only: derive the value with a memo, read a Store, or use onSettled, which returns its cleanup."
 							}
 						}
 					}
