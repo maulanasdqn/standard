@@ -13,6 +13,7 @@
 		"@app/components": "workspace:*",
 		"@app/components-solid": "workspace:*",
 		"@app/contract": "workspace:*",
+		"@app/format": "workspace:*",
 		"@app/messages": "workspace:*",
 		"@app/permissions": "workspace:*",
 		"@app/schemas": "workspace:*",

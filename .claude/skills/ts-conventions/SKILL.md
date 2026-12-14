@@ -96,6 +96,8 @@ Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/
 - `Select` takes its `options` as a prop, and has no item children
 - A menu item takes `closeOnSelect={false}` to keep the menu open, and its `onSelect` receives no event
 - The state attributes are `data-expanded`, `data-closed`, `data-checked`, `data-selected` and `data-highlighted`, not `data-state`
+- A `DropdownMenu` keeps its default `modal`. With `modal={false}`, the focus does not return to the trigger, and a menu in an open sheet is hidden from screen readers
+- React events that bubble have a different name: `onFocusIn` and `onFocusOut` replace `onFocus` and `onBlur` on a parent element
 
 Import a Kobalte dialog as a namespace (`import * as SheetPrimitive from "@kobalte/core/dialog"`). The `Dialog` and `AlertDialog` objects share one root, so the `Dialog.Content` of an app that loads both is an alert dialog.
 

@@ -1,6 +1,7 @@
 import { DropdownMenu as DropdownMenuPrimitive } from "@kobalte/core/dropdown-menu";
 import type { ComponentProps, JSX, ValidComponent } from "@solidjs/web";
 import { type Component, omit } from "solid-js";
+import { dialogFocusKeep } from "../lib/dialog-focus.ts";
 import type { TPolymorphicProps, TStyledProps } from "../lib/polymorphic.ts";
 import { usePopperSide } from "../lib/use-popper-side.ts";
 import { cn } from "../lib/utils.ts";
@@ -29,7 +30,7 @@ export const DropdownMenuTrigger = <TElement extends ValidComponent = "button">(
 export const DropdownMenuContent: Component<
 	ComponentProps<typeof DropdownMenuPrimitive.Content<"div">>
 > = (props): JSX.Element => {
-	const rest = omit(props, "class");
+	const rest = omit(props, "class", "onCloseAutoFocus");
 	const side = usePopperSide();
 
 	return (
@@ -37,6 +38,10 @@ export const DropdownMenuContent: Component<
 			<DropdownMenuPrimitive.Content
 				data-slot="dropdown-menu-content"
 				data-side={side()}
+				onCloseAutoFocus={(event): void => {
+					dialogFocusKeep();
+					props.onCloseAutoFocus?.(event);
+				}}
 				class={cn(
 					"z-50 max-h-(--kb-popper-content-available-height) min-w-[8rem] origin-(--kb-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md outline-hidden data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95",
 					props.class,
