@@ -12,6 +12,9 @@
 			"**/apps/*/src/**/*",
 			"**/apps/web/index.html",
 			"**/apps/web/vite.config.ts",
+			"**/apps/web-solid/index.html",
+			"**/apps/web-solid/vite.config.ts",
+			"**/apps/web-solid/vitest.config.ts",
 			"**/packages/*/src/**/*",
 			"**/packages/components/src/ui/**/*",
 			"**/packages/components/src/guard/**/*",
@@ -28,7 +31,9 @@
 			"**/apps/landing/test/**/*",
 			"**/apps/landing/scripts/**/*",
 			"!**/apps/web/src/routeTree.gen.ts",
-			"!**/apps/web/src/styles.css"
+			"!**/apps/web/src/styles.css",
+			"!**/apps/web-solid/src/routeTree.gen.ts",
+			"!**/apps/web-solid/src/styles.css"
 		]
 	},
 	"formatter": {

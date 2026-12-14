@@ -23,6 +23,7 @@ apps/
   api/          Hono + oRPC + Drizzle + Effect, one directory for each module
   api-e2e/      API integration tests
   web/          TanStack Router SPA, served under /app
+  web-solid/    SolidJS 2 version of web, in progress
   landing/      Astro landing page, served at / when LANDING_DIST_PATH is set
   web-e2e/      Playwright E2E tests
 packages/

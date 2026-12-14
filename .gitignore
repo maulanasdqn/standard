@@ -9,6 +9,7 @@ build/
 .DS_Store
 coverage/
 apps/web/src/routeTree.gen.ts
+apps/web-solid/src/routeTree.gen.ts
 playwright-report/
 test-results/
 .turbo/
