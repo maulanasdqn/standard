@@ -7,3 +7,4 @@ export type {
 	TMotionVariants,
 } from "./motion-types.ts";
 export { Presence } from "./presence.tsx";
+export { useAnimatedNumber } from "./use-animated-number.ts";

@@ -45,7 +45,7 @@ Each project has one moon tag. `constraints.tagRelationships` in `.moon/workspac
 | Tag | Projects | Can depend on |
 |---|---|---|
 | `infra` | cache, queue, logger, metrics, tracing, migrations, mail, storage, format, grpc, version, solid | `infra` only |
-| `identity` | permissions, activity, messages, schemas, components | `identity` and `infra` |
+| `identity` | permissions, activity, messages, schemas, components, components-solid | `identity` and `infra` |
 | `app` | All directories under `apps/` | `app`, `identity` and `infra` |
 
 If a package must have user-facing text, keep that text in the source of the package. Do not import `@app/messages`. That import adds the identity vocabulary to the infrastructure layer.
