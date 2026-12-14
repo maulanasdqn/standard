@@ -1,12 +1,28 @@
+import { Stagger, StaggerItem } from "@app/components-solid/motion/stagger";
 import { DASHBOARD_MESSAGE } from "@app/messages";
 import type { JSX } from "@solidjs/web";
 import { createFileRoute } from "@tanstack/solid-router";
 import type { Component } from "solid-js";
+import { DashboardSkeleton } from "#/routes/_authenticated/dashboard/_components/dashboard-skeleton.tsx";
+import { HealthCard } from "#/routes/_authenticated/dashboard/_components/health-card.tsx";
+import { useHealth } from "#/routes/health/_hooks/use-health.ts";
 
-const DashboardPage: Component = (): JSX.Element => (
-	<h1 class="text-xl font-semibold">{DASHBOARD_MESSAGE.TITLE}</h1>
-);
+const DashboardPage: Component = (): JSX.Element => {
+	const health = useHealth();
+
+	return (
+		<Stagger class="flex flex-col gap-6">
+			<StaggerItem>
+				<h1 class="text-xl font-semibold">{DASHBOARD_MESSAGE.TITLE}</h1>
+			</StaggerItem>
+			<StaggerItem class="grid gap-4 lg:grid-cols-3">
+				<HealthCard health={health()} />
+			</StaggerItem>
+		</Stagger>
+	);
+};
 
 export const Route = createFileRoute("/_authenticated/dashboard/")({
 	component: DashboardPage,
+	pendingComponent: DashboardSkeleton,
 });

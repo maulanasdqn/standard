@@ -526,6 +526,9 @@ importers:
       '@app/contract':
         specifier: workspace:*
         version: link:../../packages/contract
+      '@app/format':
+        specifier: workspace:*
+        version: link:../../packages/format
       '@app/messages':
         specifier: workspace:*
         version: link:../../packages/messages
