@@ -9,6 +9,7 @@ stack: 'frontend'
 dependsOn:
   - 'api'
   - 'web'
+  - 'web-solid'
 
 fileGroups:
   sources:
@@ -18,6 +19,9 @@ fileGroups:
 tasks:
   e2e:
     command: 'pnpm e2e'
+    inputs:
+      - '**/*'
+      - '$WEB_E2E_PACKAGE'
 
   install-browsers:
     command: 'pnpm install-browsers'

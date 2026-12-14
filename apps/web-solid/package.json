@@ -10,6 +10,7 @@
 		"test": "vitest run --coverage"
 	},
 	"dependencies": {
+		"@app/activity": "workspace:*",
 		"@app/components": "workspace:*",
 		"@app/components-solid": "workspace:*",
 		"@app/contract": "workspace:*",

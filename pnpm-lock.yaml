@@ -489,6 +489,9 @@ importers:
       '@app/web':
         specifier: workspace:*
         version: link:../web
+      '@app/web-solid':
+        specifier: workspace:*
+        version: link:../web-solid
       ts-pattern:
         specifier: 'catalog:'
         version: 5.9.2
@@ -517,6 +520,9 @@ importers:
 
   apps/web-solid:
     dependencies:
+      '@app/activity':
+        specifier: workspace:*
+        version: link:../../packages/activity
       '@app/components':
         specifier: workspace:*
         version: link:../../packages/components

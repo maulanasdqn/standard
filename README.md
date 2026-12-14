@@ -23,7 +23,7 @@ apps/
   api/          Hono + oRPC + Drizzle + Effect, one directory for each module
   api-e2e/      API integration tests
   web/          TanStack Router SPA, served under /app
-  web-solid/    SolidJS 2 version of web, in progress
+  web-solid/    SolidJS 2 version of web, not deployed
   landing/      Astro landing page, served at / when LANDING_DIST_PATH is set
   web-e2e/      Playwright E2E tests
 packages/
@@ -231,7 +231,7 @@ Dependabot keeps the dependencies up to date.
 | Branch deleted on merge | The branch list shows only the work that continues |
 | No force pushes or deletions | This rule applies to all users, admins included |
 
-`E2E (api + web)` is a gate, not a test suite. The API suite and the web suite run as two parallel jobs. The gate shows their combined result, so the required check has one name. If a change has only Markdown, documentation and the root version, the two suites do not run. Thus, a documentation pull request passes in some seconds.
+`E2E (api + web)` is a gate, not a test suite. The API suite and the web suite run as parallel jobs. The web suite runs one time for each web app. The gate shows their combined result, so the required check has one name. If a change has only Markdown, documentation and the root version, the two suites do not run. Thus, a documentation pull request passes in some seconds.
 
 If your branch is behind `trunk`, rebase it on `trunk` and push it again. This keeps the history linear, and each commit on `trunk` passes CI.
 

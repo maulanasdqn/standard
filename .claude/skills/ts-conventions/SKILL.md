@@ -86,6 +86,7 @@ Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/
 - `query.data` waits for the data in the nearest `<Loading>`, and throws when the query failed. Read `query.isPending` and `query.isError` first when the screen shows these states itself
 - A refetch changes `query.data` in place, so its identity stays the same and a table does not see the change. Read loader data with `useLoadedData` from `libs/orpc/procedure-query.ts`. It gives plain data, with a new identity only for the parts that changed
 - `mutate` takes no callbacks. Pass the follow-up of a mutation as `onDone` to `useProcedureMutation`. It does not run when the user left the screen
+- An input that takes the focus when its screen opens gets `useFocusOnMount()` as its `ref`. The `autofocus` attribute works only on the first page load
 - An `onSubmit` that navigates reads the search params before the first `await`. The route can change during the wait
 
 ### The component kit

@@ -3,10 +3,13 @@ import { A } from "@mobily/ts-belt";
 import { PERMISSION, type TPermission } from "@app/permissions";
 import type { LinkProps } from "@tanstack/solid-router";
 import {
+	Activity,
 	KeyRound,
 	LayoutDashboard,
 	type LucideIcon,
+	Mail,
 	Shield,
+	StickyNote,
 	Users,
 } from "@lucide/solid";
 
@@ -37,6 +40,13 @@ const DASHBOARD_ITEM: TNavItem = {
 	icon: LayoutDashboard,
 };
 
+const NOTES_ITEM: TNavItem = {
+	to: "/notes",
+	label: NAV_MESSAGE.NOTES,
+	permissions: [PERMISSION.NOTE_READ],
+	icon: StickyNote,
+};
+
 const ADMINISTRATION_ITEMS: readonly TNavItem[] = [
 	{
 		to: "/users",
@@ -56,10 +66,22 @@ const ADMINISTRATION_ITEMS: readonly TNavItem[] = [
 		permissions: [PERMISSION.ROLE_READ],
 		icon: KeyRound,
 	},
+	{
+		to: "/activity",
+		label: NAV_MESSAGE.ACTIVITY,
+		permissions: [PERMISSION.ACTIVITY_READ],
+		icon: Activity,
+	},
+	{
+		to: "/subscribers",
+		label: NAV_MESSAGE.SUBSCRIBERS,
+		permissions: [PERMISSION.NEWSLETTER_READ],
+		icon: Mail,
+	},
 ];
 
 export const NAV_GROUPS: readonly TNavGroup[] = [
-	{ label: NAV_MESSAGE.GROUP_WORKSPACE, items: [DASHBOARD_ITEM] },
+	{ label: NAV_MESSAGE.GROUP_WORKSPACE, items: [DASHBOARD_ITEM, NOTES_ITEM] },
 	{ label: NAV_MESSAGE.GROUP_ADMINISTRATION, items: ADMINISTRATION_ITEMS },
 ];
 

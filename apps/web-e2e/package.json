@@ -20,6 +20,7 @@
 	"dependencies": {
 		"ts-pattern": "catalog:",
 		"@app/api": "workspace:*",
-		"@app/web": "workspace:*"
+		"@app/web": "workspace:*",
+		"@app/web-solid": "workspace:*"
 	}
 }

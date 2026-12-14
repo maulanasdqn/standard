@@ -1,11 +1,14 @@
 import solid from "@solidjs/vite-plugin";
 import { defineConfig } from "vitest/config";
 
+const SOLID_PACKAGES_OF_THE_KIT = [/@kobalte/, /@solid-primitives/];
+
 export default defineConfig({
 	resolve: { tsconfigPaths: true },
 	plugins: [solid()],
 	test: {
 		environment: "jsdom",
+		server: { deps: { inline: SOLID_PACKAGES_OF_THE_KIT } },
 		globals: false,
 		setupFiles: ["./src/vitest.setup.ts"],
 		include: ["src/**/*.{test,spec}.{ts,tsx}"],
