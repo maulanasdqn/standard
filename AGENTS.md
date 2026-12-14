@@ -44,7 +44,7 @@ Each project has one moon tag. `constraints.tagRelationships` in `.moon/workspac
 
 | Tag | Projects | Can depend on |
 |---|---|---|
-| `infra` | cache, queue, logger, metrics, tracing, migrations, mail, storage, format, grpc, version | `infra` only |
+| `infra` | cache, queue, logger, metrics, tracing, migrations, mail, storage, format, grpc, version, solid | `infra` only |
 | `identity` | permissions, activity, messages, schemas, components | `identity` and `infra` |
 | `app` | All directories under `apps/` | `app`, `identity` and `infra` |
 

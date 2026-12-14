@@ -37,6 +37,7 @@ packages/
   grpc/         gRPC server and client
   logger/       pino factory
   format/       date, money and string formatters
+  solid/        SolidJS 2 bindings for form, table, motion and QR code
   messages/     message constants that users see
   migrations/   shared migration runner
   version/      APP_VERSION, from the root package.json

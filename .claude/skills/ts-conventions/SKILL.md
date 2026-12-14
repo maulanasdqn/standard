@@ -43,6 +43,42 @@ const Card: FC<ComponentProps<"div">> = (props): ReactElement => {
 
 This applies to the shadcn/ui primitives in `packages/components/src/ui/` too, which arrive from upstream with destructured parameters and must be converted by hand.
 
+## Solid component signature
+
+The web app moves from React to SolidJS 2. React code keeps the rules above until it is replaced. A new Solid component is written like this:
+
+```tsx
+export const UserCard: Component<TUserCardProps> = (props): JSX.Element => (
+	<Card>{props.user.name}</Card>
+);
+
+export const Card: Component<ComponentProps<"div">> = (props): JSX.Element => {
+	const rest = omit(props, "class");
+	return <div class={cn("...", props.class)} {...rest} />;
+};
+```
+
+1. The const carries `Component` or `Component<TProps>` from `solid-js`, and the return type `JSX.Element` from `@solidjs/web` is written out
+2. **Props are never destructured, in the parameter list or in the body.** A destructured prop stops updating. Use `merge` for defaults and `omit` for a rest object
+3. A component passes values to a child (`value={count()}`), and a hook takes accessors (`useNote(() => props.id)`)
+4. A signal or a prop is read in JSX, a memo or an event handler, never at the top of a component body. Do not use `untrack` to hide the warning
+
+`createEffect` is the `useEffect` of Solid, so the rule in "No useEffect" applies to it also. Only `packages/solid` uses it.
+
+Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/solid` before you write Solid code.
+
+### Which library to use
+
+| Need | Use |
+|---|---|
+| Form, table, motion, QR code | `@app/solid/form`, `@app/solid/table`, `@app/solid/motion`, `@app/solid/qr-code` |
+| Store | `useSelector` from `@tanstack/solid-store` |
+| Router, server data | `@tanstack/solid-router`, `@tanstack/solid-query` |
+| Accessible primitives, toasts, icons | `@kobalte/core`, `solid-sonner`, `@lucide/solid` |
+| Sign-in client | `better-auth/client`, not `better-auth/solid`, which needs Solid 1 |
+
+`@app/solid` has bindings for libraries that have no Solid 2 release. Each binding uses the framework-neutral core of the library and the upstream names. When a library gets a Solid 2 release, replace the binding with it.
+
 ## Arrow functions only
 
 Every function is an arrow function assigned to a `const`. The `function` keyword is not used: not for React components, not for route pages, not for default-exported helpers.
