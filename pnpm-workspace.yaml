@@ -3,6 +3,8 @@ packages:
   - "packages/*"
 
 catalog:
+  "@kobalte/core": "^2.1.0"
+  "@lucide/solid": "^1.91.0"
   "@mobily/ts-belt": "^3.13.1"
   "@orpc/client": "^1.17.3"
   "@solidjs/testing-library": "1.0.0-rc.2"

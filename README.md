@@ -28,6 +28,7 @@ apps/
 packages/
   schemas/      Zod schemas that api and web share
   components/   shadcn/ui primitives, guards and theme
+  components-solid/  SolidJS 2 version of components
   permissions/  permission catalog and role maps
   activity/     activity log
   queue/        RabbitMQ helper

@@ -79,6 +79,19 @@ Solid 2 is not Solid 1. Read `node_modules/solid-js/CHEATSHEET.md` in `packages/
 
 `@app/solid` has bindings for libraries that have no Solid 2 release. Each binding uses the framework-neutral core of the library and the upstream names. When a library gets a Solid 2 release, replace the binding with it.
 
+### The component kit
+
+`@app/components-solid` is the Solid version of `@app/components`, with the same file names and the same look. It takes the name `@app/components` when the React kit is deleted. These points differ from the React kit:
+
+- `as` replaces `asChild`: `<DropdownMenuTrigger as={Button} variant="outline">`, or `as={(link) => <a href={path} {...link} />}` for a link
+- `onChange` replaces `onCheckedChange` and `onValueChange`
+- `placement` is a prop of the root (`<Popover placement="bottom-start">`), not `side` and `align` on the content
+- `Select` takes its `options` as a prop, and has no item children
+- A menu item takes `closeOnSelect={false}` to keep the menu open, and its `onSelect` receives no event
+- The state attributes are `data-expanded`, `data-closed`, `data-checked`, `data-selected` and `data-highlighted`, not `data-state`
+
+Import a Kobalte dialog as a namespace (`import * as SheetPrimitive from "@kobalte/core/dialog"`). The `Dialog` and `AlertDialog` objects share one root, so the `Dialog.Content` of an app that loads both is an alert dialog.
+
 ## Arrow functions only
 
 Every function is an arrow function assigned to a `const`. The `function` keyword is not used: not for React components, not for route pages, not for default-exported helpers.

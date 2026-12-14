@@ -60,6 +60,10 @@
 							"react": {
 								"importNames": ["useEffect", "useLayoutEffect"],
 								"message": "useEffect is banned: seed a Store, read a useStore selector, or use a ref callback that returns its cleanup."
+							},
+							"solid-js": {
+								"importNames": ["createEffect", "createRenderEffect"],
+								"message": "Effects live in @app/solid only: derive the value with a memo, read a Store, or use a ref callback with onCleanup."
 							}
 						}
 					}
@@ -84,6 +88,16 @@
 		}
 	},
 	"overrides": [
+		{
+			"includes": ["**/packages/solid/src/**"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": "off"
+					}
+				}
+			}
+		},
 		{
 			"includes": ["**/*.astro"],
 			"linter": {
