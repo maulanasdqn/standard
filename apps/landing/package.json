@@ -23,7 +23,7 @@
 		"@mobily/ts-belt": "catalog:",
 		"@tailwindcss/typography": "^0.5.19",
 		"@tailwindcss/vite": "^4.3.5",
-		"astro": "^7.4.14",
+		"astro": "^7.5.1",
 		"tailwindcss": "^4.3.5",
 		"ts-pattern": "catalog:"
 	},
