@@ -19,7 +19,7 @@
 		"@tanstack/form-core": "^1.33.6",
 		"@tanstack/solid-store": "catalog:",
 		"@tanstack/store": "catalog:",
-		"@tanstack/table-core": "^9.3.1",
+		"@tanstack/table-core": "^9.3.8",
 		"motion": "catalog:",
 		"solid-js": "catalog:",
 		"ts-pattern": "catalog:",
